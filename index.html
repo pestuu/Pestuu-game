@@ -1,443 +1,168 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10131c">
-  <title>Pestuu Game — Chess</title>
+  <meta name="theme-color" content="#10111b">
+  <title>Pestuu Game</title>
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      margin: 0;
       min-height: 100vh;
-      padding: 20px 12px;
-      background: #10131c;
+      background: #10111b;
       color: white;
       font-family: Arial, sans-serif;
+      padding: 25px 18px;
       text-align: center;
     }
 
     .container {
-      width: 100%;
-      max-width: 520px;
-      margin: auto;
+      max-width: 450px;
+      margin: 0 auto;
     }
 
-    h1 {
-      margin: 10px 0 5px;
+    .logo {
+      font-size: 38px;
+      font-weight: 900;
       color: #a78bfa;
-      font-size: 32px;
+      margin: 35px 0 10px;
     }
 
     .subtitle {
-      color: #aab0c0;
-      margin-bottom: 22px;
+      color: #aaaabd;
+      margin-bottom: 35px;
+    }
+
+    .coins {
+      background: #202132;
+      border: 1px solid #34354b;
+      border-radius: 15px;
+      padding: 16px;
+      margin-bottom: 25px;
+      font-size: 18px;
+    }
+
+    .game-button {
+      display: block;
+      width: 100%;
+      padding: 22px;
+      margin: 15px 0;
+      border: none;
+      border-radius: 16px;
+      background: #292a40;
+      color: white;
+      font-size: 21px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .game-button:active {
+      transform: scale(0.97);
+    }
+
+    .game-button:hover {
+      background: #383957;
+    }
+
+    .chess {
+      border: 2px solid #a78bfa;
+    }
+
+    .checkers {
+      border: 2px solid #38bdf8;
     }
 
     .status {
-      background: #202638;
-      border: 1px solid #343d55;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 16px;
-      font-size: 17px;
-      font-weight: bold;
-    }
-
-    .board {
-      display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      grid-template-rows: repeat(8, minmax(0, 1fr));
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border: 4px solid #343d55;
-      border-radius: 5px;
-      overflow: hidden;
-      touch-action: manipulation;
-    }
-
-    .square {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      width: 100%;
-      height: 100%;
-      min-width: 0;
-      min-height: 0;
-      padding: 0;
-      margin: 0;
-      border: none;
-      border-radius: 0;
-      outline: none;
-      appearance: none;
-      -webkit-appearance: none;
-      background-clip: padding-box;
-      cursor: pointer;
-      font-family: Arial, sans-serif;
-      font-size: clamp(34px, 11vw, 58px);
-      line-height: 1;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      box-shadow: none !important;
-      text-shadow: none !important;
-      filter: none !important;
-    }
-
-    .square:focus,
-    .square:focus-visible,
-    .square:active,
-    .square:hover {
-      outline: none !important;
-      box-shadow: none !important;
-      filter: none !important;
-    }
-
-    .light {
-      background-color: #e8dfc8;
-    }
-
-    .dark {
-      background-color: #779568;
-    }
-
-    .white-piece {
-      color: #ffffff;
-      text-shadow: none !important;
-    }
-
-    .black-piece {
-      color: #171717;
-      text-shadow: none !important;
-    }
-
-    .selected {
-      background-color: #e9d65b !important;
-    }
-
-    .possible::after {
-      content: "";
-      position: absolute;
-      width: 24%;
-      height: 24%;
-      border-radius: 50%;
-      background-color: #253d25;
-      opacity: 0.55;
-      pointer-events: none;
-    }
-
-    .capture::before {
-      content: "";
-      position: absolute;
-      inset: 3px;
-      border: 4px solid rgba(220, 55, 55, 0.8);
-      border-radius: 50%;
-      pointer-events: none;
-    }
-
-    .controls {
-      display: flex;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    .controls button {
-      flex: 1;
-      padding: 14px 8px;
-      border: none;
-      border-radius: 11px;
-      background: #8b5cf6;
-      color: white;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .controls button:active {
-      opacity: 0.8;
-    }
-
-    .history {
-      margin-top: 20px;
-      padding: 14px;
-      background: #202638;
-      border-radius: 12px;
-      text-align: left;
-      color: #cbd0df;
-      min-height: 55px;
-    }
-
-    .history h3 {
-      margin: 0 0 10px;
-      color: white;
-    }
-
-    .moves {
+      color: #aaaabd;
+      margin-top: 25px;
       font-size: 14px;
-      line-height: 1.8;
-      overflow-wrap: anywhere;
     }
 
     .footer {
-      color: #727b91;
+      color: #66677d;
+      margin-top: 60px;
       font-size: 12px;
-      margin-top: 22px;
-    }
-
-    @media (max-width: 360px) {
-      .square {
-        font-size: 34px;
-      }
     }
   </style>
 </head>
 
 <body>
-  <main class="container">
-    <h1>♟ Pestuu Game</h1>
-    <div class="subtitle">Шахи — Chess Edition</div>
+  <div class="container">
+
+    <div class="logo">PESTUU GAME 🎮</div>
+    <div class="subtitle">Грай. Перемагай. Заробляй.</div>
+
+    <div class="coins">
+      🪙 Монети: <span id="coins">0</span>
+    </div>
+
+    <button class="game-button chess" onclick="selectGame('chess')">
+      ♟️ Шахи
+    </button>
+
+    <button class="game-button checkers" onclick="selectGame('checkers')">
+      🔴 Шашки
+    </button>
 
     <div class="status" id="status">
-      Завантаження шахів...
-    </div>
-
-    <div class="board" id="board"></div>
-
-    <div class="controls">
-      <button onclick="newGame()">🔄 Нова гра</button>
-      <button onclick="flipBoard()">🔃 Перевернути</button>
-    </div>
-
-    <div class="history">
-      <h3>📜 Історія ходів</h3>
-      <div class="moves" id="moves">
-        Партія ще не почалася.
-      </div>
+      Pestuu Game запущено! 🚀
     </div>
 
     <div class="footer">
-      Pestuu Game © 2026
+      © 2026 Pestuu Game
     </div>
-  </main>
+
+  </div>
 
   <script>
-    if (typeof Chess === "undefined") {
-      document.getElementById("status").textContent =
-        "Не вдалося завантажити шахову бібліотеку. Перевір інтернет.";
-      throw new Error("Chess.js не завантажився");
-    }
+    const SUPABASE_URL = "https://hwmeyckfzsuclenduzeh.supabase.co";
 
-    const game = new Chess();
+    // Встав сюди свій Supabase Publishable Key.
+    // Secret Key сюди вставляти НЕ МОЖНА!
+    const SUPABASE_KEY = "ВСТАВ_СВІЙ_PUBLISHABLE_KEY";
 
-    const boardElement = document.getElementById("board");
-    const statusElement = document.getElementById("status");
-    const movesElement = document.getElementById("moves");
+    let supabaseClient = null;
 
-    const pieces = {
-      wk: "♔",
-      wq: "♕",
-      wr: "♖",
-      wb: "♗",
-      wn: "♘",
-      wp: "♙",
-      bk: "♚",
-      bq: "♛",
-      br: "♜",
-      bb: "♝",
-      bn: "♞",
-      bp: "♟"
-    };
-
-    let selectedSquare = null;
-    let possibleMoves = [];
-    let flipped = false;
-
-    function renderBoard() {
-      boardElement.innerHTML = "";
-
-      const files = flipped
-        ? ["h", "g", "f", "e", "d", "c", "b", "a"]
-        : ["a", "b", "c", "d", "e", "f", "g", "h"];
-
-      const ranks = flipped
-        ? [1, 2, 3, 4, 5, 6, 7, 8]
-        : [8, 7, 6, 5, 4, 3, 2, 1];
-
-      for (let row = 0; row < 8; row++) {
-        for (let col = 0; col < 8; col++) {
-          const square = files[col] + ranks[row];
-          const piece = game.get(square);
-
-          const button = document.createElement("button");
-
-          button.type = "button";
-          button.className =
-            "square " +
-            ((row + col) % 2 === 0 ? "light" : "dark");
-
-          if (selectedSquare === square) {
-            button.classList.add("selected");
-          }
-
-          const move = possibleMoves.find(
-            item => item.to === square
-          );
-
-          if (move) {
-            button.classList.add("possible");
-
-            if (piece) {
-              button.classList.add("capture");
-            }
-          }
-
-          if (piece) {
-            button.textContent =
-              pieces[piece.color + piece.type];
-
-            button.classList.add(
-              piece.color === "w"
-                ? "white-piece"
-                : "black-piece"
-            );
-          }
-
-          button.setAttribute("aria-label", square);
-
-          button.addEventListener("click", function () {
-            handleSquareClick(square);
-          });
-
-          boardElement.appendChild(button);
-        }
-      }
-
-      updateStatus();
-      updateHistory();
-    }
-
-    function handleSquareClick(square) {
-      if (game.game_over()) return;
-
-      const piece = game.get(square);
-
-      if (selectedSquare) {
-        const moveIsPossible = possibleMoves.some(
-          move => move.to === square
+    try {
+      if (
+        SUPABASE_KEY !== "ВСТАВ_СВІЙ_PUBLISHABLE_KEY" &&
+        window.supabase
+      ) {
+        supabaseClient = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_KEY
         );
+      }
+    } catch (error) {
+      console.error("Supabase error:", error);
+    }
 
-        if (moveIsPossible) {
-          try {
-            game.move({
-              from: selectedSquare,
-              to: square,
-              promotion: "q"
-            });
+    const tg = window.Telegram.WebApp;
 
-            selectedSquare = null;
-            possibleMoves = [];
+    tg.ready();
+    tg.expand();
 
-            renderBoard();
-            return;
-          } catch (error) {
-            console.log(error);
-          }
-        }
+    function selectGame(game) {
+      const status = document.getElementById("status");
+
+      if (game === "chess") {
+        status.textContent = "♟️ Шахи скоро будуть доступні!";
       }
 
-      if (piece && piece.color === game.turn()) {
-        selectedSquare = square;
-
-        possibleMoves = game.moves({
-          square: square,
-          verbose: true
-        });
-      } else {
-        selectedSquare = null;
-        possibleMoves = [];
-      }
-
-      renderBoard();
-    }
-
-    function updateStatus() {
-      if (game.in_checkmate()) {
-        const winner =
-          game.turn() === "w" ? "Чорні" : "Білі";
-
-        statusElement.textContent =
-          "🏆 Мат! Перемогли: " + winner;
-
-      } else if (game.in_stalemate()) {
-        statusElement.textContent = "🤝 Пат! Нічия.";
-
-      } else if (game.in_draw()) {
-        statusElement.textContent = "🤝 Нічия!";
-
-      } else {
-        const player =
-          game.turn() === "w" ? "Білі" : "Чорні";
-
-        statusElement.textContent =
-          "Хід: " + player +
-          (game.in_check() ? " — ШАХ!" : "");
+      if (game === "checkers") {
+        status.textContent = "🔴 Шашки скоро будуть доступні!";
       }
     }
-
-    function updateHistory() {
-      const history = game.history();
-
-      if (history.length === 0) {
-        movesElement.textContent =
-          "Партія ще не почалася.";
-        return;
-      }
-
-      let result = "";
-
-      for (let i = 0; i < history.length; i += 2) {
-        const moveNumber = Math.floor(i / 2) + 1;
-
-        result += moveNumber + ". " + history[i] + " ";
-
-        if (history[i + 1]) {
-          result += history[i + 1] + " ";
-        }
-      }
-
-      movesElement.textContent = result;
-    }
-
-    function newGame() {
-      game.reset();
-
-      selectedSquare = null;
-      possibleMoves = [];
-
-      renderBoard();
-    }
-
-    function flipBoard() {
-      flipped = !flipped;
-      renderBoard();
-    }
-
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
-    }
-
-    renderBoard();
   </script>
 </body>
 </html>
