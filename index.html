@@ -3,275 +3,592 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10151e">
 <title>PESTUU GAME</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10151c;color:#e8edf4;font-family:Arial,sans-serif}
-header{padding:16px;background:#19232e;border-bottom:1px solid #344454;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.logo{font-size:23px;font-weight:900;color:#65b5ff}
-.day{font-size:13px;color:#aab8c8}
-.stats{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#151e28}
-.stat{background:#202d3a;padding:10px 13px;border-radius:9px;font-size:13px}
-main{max-width:1000px;margin:auto;padding:12px}
-h3{margin:10px 0;color:#a9c9e8}
-.map{position:relative;background:#172b30;border:1px solid #40535a;border-radius:14px;overflow:hidden;padding:12px;min-height:410px}
-.map svg{width:100%;height:390px;display:block}
-.region{stroke:#17212b;stroke-width:4;cursor:pointer;transition:.15s}
-.region:hover{stroke:#fff;stroke-width:6}
-.region.blue{fill:#2469a5}
-.region.red{fill:#a74343}
-.region.neutral{fill:#58636c}
-.region.selected{stroke:#ffe17b;stroke-width:7}
-.region-name{font-size:13px;fill:white;font-weight:bold;text-anchor:middle;pointer-events:none}
-.region-unit{font-size:12px;fill:#fff;text-anchor:middle;pointer-events:none}
-.panel{background:#1a2632;border:1px solid #344454;border-radius:12px;padding:15px;margin-top:12px}
-button{background:#2879bd;color:white;border:0;padding:12px 15px;border-radius:9px;font-weight:bold;cursor:pointer;margin:4px}
-button:disabled{opacity:.35;cursor:not-allowed}
-button.secondary{background:#354554}
-button.danger{background:#a33d3d}
-.actions{display:flex;flex-wrap:wrap;gap:5px}
-.info{font-size:14px;color:#b9c7d5;line-height:1.6}
-#log{height:115px;overflow:auto;font-size:12px;color:#aebdca;line-height:1.6}
-footer{text-align:center;color:#718092;padding:25px;font-size:12px}
-@media(max-width:600px){header{align-items:flex-start}.logo{font-size:19px}.map{min-height:330px}.map svg{height:320px}.stat{font-size:12px;padding:8px}}
+body{margin:0;background:#10151e;color:#fff;font-family:Arial,sans-serif}
+header{background:#192332;padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #344358}
+.logo{font-size:23px;font-weight:900;color:#63b5ff}
+.coins{font-size:13px;color:#ffd66b}
+nav{display:flex;overflow-x:auto;background:#182331;padding:8px;gap:6px}
+nav button{white-space:nowrap;background:#29394c}
+button{border:0;border-radius:9px;padding:11px 14px;background:#287bc1;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.red{background:#a93636}
+button.green{background:#238653}
+button.gold{background:#a87920}
+button.gray{background:#3b4b5c}
+main{max-width:850px;margin:auto;padding:12px}
+.page{display:none}
+.page.active{display:block}
+.panel{background:#1b2837;border:1px solid #34465a;border-radius:13px;padding:14px;margin:12px 0}
+h2{font-size:19px;margin:4px 0 13px}
+h3{font-size:16px;margin:5px 0 12px;color:#a9d2f6}
+.muted{color:#a9b8c9;font-size:13px;line-height:1.5}
+.team-choice{display:flex;gap:10px}
+.team-choice button{flex:1;padding:18px 8px;font-size:18px}
+.red-team{background:#a93636}
+.blue-team{background:#246db0}
+.grid-wrap{overflow:auto;padding:5px 0}
+#battleMap{display:grid;grid-template-columns:repeat(10,minmax(29px,1fr));gap:3px;min-width:320px}
+.cell{aspect-ratio:1;border-radius:4px;background:#59616c;display:flex;align-items:center;justify-content:center;font-size:15px;border:1px solid #ffffff12;cursor:pointer;position:relative}
+.cell.red-cell{background:#9b383d}
+.cell.blue-cell{background:#2469a5}
+.cell.selected{outline:3px solid #ffdf70;z-index:2}
+.cell.player{box-shadow:inset 0 0 0 2px #fff}
+.cell.enemy:after{content:"";position:absolute;inset:4px;border:2px solid #ffdddd;border-radius:50%;pointer-events:none}
+.bar{height:9px;background:#394858;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:#4caf7c}
+.item{background:#253548;border:1px solid #3c5066;padding:12px;border-radius:10px;margin:8px 0}
+.item-row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.item-name{font-weight:bold}
+.item-icon{font-size:24px}
+.grid-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid-items .item{margin:0}
+input{width:100%;padding:12px;background:#111c29;border:1px solid #465b70;border-radius:9px;color:white;margin:7px 0}
+.statline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #ffffff12;font-size:14px}
+#log{max-height:130px;overflow:auto;font-size:12px;color:#bdcbd9;line-height:1.6}
+.badge{display:inline-block;padding:5px 9px;border-radius:7px;background:#34475b;font-size:12px}
+footer{text-align:center;color:#65788b;font-size:11px;padding:20px}
+@media(max-width:480px){.grid-items{grid-template-columns:1fr 1fr}header{padding:13px}.logo{font-size:19px}}
 </style>
 </head>
 <body>
+
 <header>
   <div class="logo">PESTUU GAME</div>
-  <div class="day" id="day">День 1</div>
+  <div class="coins">🪙 <span id="coinDisplay">0</span> W COIN</div>
 </header>
 
-<div class="stats">
-  <div class="stat">💰 Ресурси: <b id="money">500</b></div>
-  <div class="stat">🪖 Армія: <b id="army">12</b></div>
-  <div class="stat">🏆 Території: <b id="territories">4</b></div>
-</div>
+<nav>
+  <button onclick="showPage('battle')">⚔️ Бій</button>
+  <button onclick="showPage('inventory')">🎒 Предмети</button>
+  <button onclick="showPage('shop')">🛒 Магазин</button>
+  <button onclick="showPage('roulette')">🎰 Рулетка</button>
+  <button onclick="showPage('cases')">🎁 Кейси</button>
+  <button onclick="showPage('profile')">👤 Профіль</button>
+</nav>
 
 <main>
-  <h3>🗺️ КАРТА ФРОНТУ</h3>
-  <div class="map">
-    <svg viewBox="0 0 600 390" id="map">
-      <path class="region blue" id="r1" d="M30 40 L180 25 L210 120 L130 170 L35 130 Z"/>
-      <path class="region blue" id="r2" d="M180 25 L330 35 L310 130 L210 120 Z"/>
-      <path class="region red" id="r3" d="M330 35 L500 30 L565 125 L430 150 L310 130 Z"/>
-      <path class="region blue" id="r4" d="M35 130 L130 170 L170 270 L45 300 L20 220 Z"/>
-      <path class="region neutral" id="r5" d="M130 170 L210 120 L310 130 L300 245 L170 270 Z"/>
-      <path class="region red" id="r6" d="M310 130 L430 150 L460 270 L300 245 Z"/>
-      <path class="region red" id="r7" d="M430 150 L565 125 L580 280 L460 270 Z"/>
-      <path class="region blue" id="r8" d="M45 300 L170 270 L300 245 L330 350 L170 375 L55 360 Z"/>
-      <path class="region neutral" id="r9" d="M300 245 L460 270 L580 280 L540 365 L330 350 Z"/>
 
-      <g class="region-name">
-        <text x="115" y="95">Північ</text>
-        <text x="250" y="85">Центр-1</text>
-        <text x="435" y="90">Схід-1</text>
-        <text x="85" y="225">Захід</text>
-        <text x="220" y="205">Центр</text>
-        <text x="375" y="205">Схід-2</text>
-        <text x="510" y="215">Схід</text>
-        <text x="185" y="330">Південь</text>
-        <text x="435" y="320">Південний схід</text>
-      </g>
-      <g class="region-unit">
-        <text id="u1" x="115" y="112">🪖 4</text>
-        <text id="u2" x="250" y="102">🪖 3</text>
-        <text id="u3" x="435" y="107">🪖 4</text>
-        <text id="u4" x="85" y="242">🪖 3</text>
-        <text id="u5" x="220" y="222">—</text>
-        <text id="u6" x="375" y="222">🪖 4</text>
-        <text id="u7" x="510" y="232">🪖 3</text>
-        <text id="u8" x="185" y="347">—</text>
-        <text id="u9" x="435" y="337">—</text>
-      </g>
-    </svg>
-  </div>
-
-  <div class="panel">
-    <h3>📍 ВИБРАНА ТЕРИТОРІЯ</h3>
-    <div class="info" id="regionInfo">Натисни на територію на карті.</div>
-    <div class="actions">
-      <button onclick="recruit()">➕ Найняти армію</button>
-      <button onclick="attack()" class="danger">⚔️ Атакувати</button>
-      <button onclick="fortify()" class="secondary">🛡️ Укріпити</button>
+<section id="battle" class="page active">
+  <div class="panel" id="teamPanel">
+    <h2>⚔️ Вибір сторони</h2>
+    <p class="muted">Обери сторону перед початком бою. До завершення цього бою змінити її буде неможливо.</p>
+    <div class="team-choice">
+      <button class="red-team" onclick="chooseTeam('red')">🔴 ЧЕРВОНІ</button>
+      <button class="blue-team" onclick="chooseTeam('blue')">🔵 СИНІ</button>
     </div>
   </div>
 
-  <div class="panel">
-    <h3>🎮 КЕРУВАННЯ</h3>
-    <div class="info">
-      Твоя сторона: <b style="color:#65b5ff">СИНІ</b><br>
-      Супротивник: <b style="color:#ff7777">ЧЕРВОНІ</b><br>
-      Захоплюй сусідні території, наймай війська та розширюй свій фронт.
+  <div class="panel" id="battlePanel" style="display:none">
+    <div class="item-row">
+      <h2>🗺️ Випадкова карта</h2>
+      <span class="badge" id="teamBadge"></span>
     </div>
-    <button onclick="endTurn()" style="width:100%;margin-top:12px">⏭️ ЗАВЕРШИТИ ХІД</button>
+    <p class="muted">Карта складається з клітинок. Твоя команда займає свою половину, ворог — протилежну.</p>
+    <div class="statline"><span>Твоя сторона</span><b id="teamName"></b></div>
+    <div class="statline"><span>Твій персонаж</span><b id="playerPosition">—</b></div>
+    <div class="statline"><span>Ворогів на карті</span><b id="enemyCount">0</b></div>
+    <div class="grid-wrap"><div id="battleMap"></div></div>
+    <p class="muted" id="cellInfo">Вибери клітинку ворога в радіусі дії своєї зброї.</p>
+    <div class="item">
+      <h3>🎯 Обрана зброя</h3>
+      <div id="equippedInfo">Нічого не вибрано</div>
+      <div id="weaponActions"></div>
+    </div>
+    <button class="gray" onclick="showPage('inventory')">🎒 Відкрити інвентар</button>
+    <button class="red" onclick="finishBattle()">🏁 Завершити бій</button>
   </div>
 
   <div class="panel">
-    <h3>📜 ЖУРНАЛ ПОДІЙ</h3>
-    <div id="log">Гру розпочато. Твоя армія готова до бою.</div>
+    <h3>📜 Журнал бою</h3>
+    <div id="battleLog">Очікується початок бою.</div>
   </div>
+</section>
+
+<section id="inventory" class="page">
+  <div class="panel">
+    <h2>🎒 Інвентар</h2>
+    <p class="muted">Тут зберігаються отримані предмети. Вибери зброю, щоб використовувати її в бою.</p>
+    <div id="inventoryList"></div>
+  </div>
+</section>
+
+<section id="shop" class="page">
+  <div class="panel">
+    <h2>🛒 Магазин</h2>
+    <p class="muted">Купуй предмети за W Coin.</p>
+    <div id="shopList"></div>
+  </div>
+</section>
+
+<section id="roulette" class="page">
+  <div class="panel">
+    <h2>🎰 Безкоштовна рулетка</h2>
+    <p class="muted">Отримуй випадковий предмет безкоштовно. Рулетка доступна раз на 24 години.</p>
+    <div style="font-size:65px;text-align:center;padding:15px">🎁</div>
+    <div id="rouletteTimer" class="muted" style="text-align:center"></div>
+    <button class="green" style="width:100%;margin-top:12px" id="rouletteButton" onclick="spinRoulette()">КРУТИТИ РУЛЕТКУ</button>
+    <div id="rouletteResult" style="text-align:center;padding:12px"></div>
+  </div>
+</section>
+
+<section id="cases" class="page">
+  <div class="panel">
+    <h2>🎄 Новорічний донат-кейс</h2>
+    <p class="muted">У кейсі можуть випасти спеціальні новорічні предмети.</p>
+    <div style="font-size:65px;text-align:center;padding:12px">🎁❄️</div>
+    <div class="statline"><span>Ціна кейса</span><b>50 W Coin</b></div>
+    <div id="caseChances"></div>
+    <button class="gold" style="width:100%;margin-top:12px" onclick="openCase()">ВІДКРИТИ КЕЙС — 50 W COIN</button>
+    <div id="caseResult" style="text-align:center;padding:12px"></div>
+  </div>
+</section>
+
+<section id="profile" class="page">
+  <div class="panel">
+    <h2>👤 Профіль гравця</h2>
+    <div class="statline"><span>ID гравця</span><b id="profileId">—</b></div>
+    <div class="statline"><span>Ім'я</span><b id="profileName">Гравець</b></div>
+    <div class="statline"><span>Перемоги</span><b id="wins">0</b></div>
+    <div class="statline"><span>Поразки</span><b id="losses">0</b></div>
+    <div class="statline"><span>Усього боїв</span><b id="totalBattles">0</b></div>
+    <div class="statline"><span>Предметів</span><b id="itemCount">0</b></div>
+  </div>
+
+  <div class="panel">
+    <h3>🔗 Реферальне посилання</h3>
+    <p class="muted">Запрошуй друзів за своїм посиланням.</p>
+    <input id="refLink" readonly>
+    <button onclick="copyReferral()" class="green">Скопіювати посилання</button>
+  </div>
+
+  <div class="panel">
+    <h3>🎟️ Промокод</h3>
+    <p class="muted">Введи промокод, щоб отримати нагороду.</p>
+    <input id="promoInput" placeholder="Введи промокод">
+    <button onclick="activatePromo()">Активувати</button>
+    <div id="promoResult" class="muted"></div>
+  </div>
+</section>
+
 </main>
-
-<footer>PESTUU GAME · DEMO VERSION</footer>
+<footer>PESTUU GAME · GAME PROTOTYPE</footer>
 
 <script>
-const regions={
- r1:{name:"Північ",owner:"blue",units:4,fort:0,neighbors:["r2","r4"]},
- r2:{name:"Центр-1",owner:"blue",units:3,fort:0,neighbors:["r1","r3","r5"]},
- r3:{name:"Схід-1",owner:"red",units:4,fort:0,neighbors:["r2","r6"]},
- r4:{name:"Захід",owner:"blue",units:3,fort:0,neighbors:["r1","r5","r8"]},
- r5:{name:"Центр",owner:"neutral",units:0,fort:0,neighbors:["r2","r4","r6","r8"]},
- r6:{name:"Схід-2",owner:"red",units:4,fort:0,neighbors:["r3","r5","r7","r9"]},
- r7:{name:"Схід",owner:"red",units:3,fort:0,neighbors:["r6","r9"]},
- r8:{name:"Південь",owner:"blue",units:0,fort:0,neighbors:["r4","r5","r9"]},
- r9:{name:"Південний схід",owner:"neutral",units:0,fort:0,neighbors:["r6","r7","r8"]}
+const ITEMS = {
+ stick:{name:"Палка",icon:"🪵",range:[1,3],cooldown:180,price:100},
+ stone:{name:"Камінь",icon:"🪨",range:[2,5],cooldown:300,price:150},
+ pistol:{name:"Пістолет",icon:"🔫",range:[5,10],cooldown:599,price:500},
+ deagle:{name:"Пістолет Дігл",icon:"🔫",range:[5,10],cooldown:599,price:0},
+ autoPistol:{name:"Автомат-пістолет",icon:"🔫",range:[5,10],cooldown:599,price:0},
+ grenade:{name:"Граната",icon:"💣",range:[1,4],cooldown:300,price:0},
+ mine:{name:"Міна",icon:"💥",range:[1,3],cooldown:300,price:0},
+ sword:{name:"Меч",icon:"⚔️",range:[1,3],cooldown:180,price:0},
+ winterGloves:{name:"Зимні перчатки",icon:"🥊",range:[1,3],cooldown:180,price:0},
+ snowGloves:{name:"Сніжні перчатки",icon:"❄️",range:[1,3],cooldown:180,price:0},
+ santaStaff:{name:"Посох Діда Мороза",icon:"🎅",range:[2,5],cooldown:300,price:0},
+ deerStone:{name:"Камінь оленя",icon:"🦌",range:[2,5],cooldown:300,price:0}
 };
 
-let selected=null;
-let money=500;
-let day=1;
-let ended=false;
+const CASE_ITEMS = [
+ {id:"deagle",chance:1},
+ {id:"autoPistol",chance:1},
+ {id:"grenade",chance:5},
+ {id:"mine",chance:3},
+ {id:"sword",chance:30},
+ {id:"winterGloves",chance:10},
+ {id:"snowGloves",chance:10},
+ {id:"santaStaff",chance:20},
+ {id:"deerStone",chance:20}
+];
 
-function log(message){
- const el=document.getElementById("log");
+const SHOP_ITEMS = ["stick","stone","pistol"];
+
+function newId(){
+ return Math.floor(100000+Math.random()*900000);
+}
+
+function loadData(){
+ try{
+  return JSON.parse(localStorage.getItem("pestuu_data"))||null;
+ }catch(e){return null}
+}
+
+let data=loadData()||{
+ id:newId(),
+ name:"Гравець",
+ coins:100,
+ inventory:{stick:1},
+ selectedWeapon:"stick",
+ wins:0,
+ losses:0,
+ totalBattles:0,
+ lastRoulette:0,
+ usedPromos:[],
+ referrals:0
+};
+
+function save(){
+ localStorage.setItem("pestuu_data",JSON.stringify(data));
+ updateHeader();
+}
+
+function updateHeader(){
+ document.getElementById("coinDisplay").textContent=data.coins;
+}
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ if(id==="inventory")renderInventory();
+ if(id==="shop")renderShop();
+ if(id==="profile")renderProfile();
+ if(id==="roulette")updateRoulette();
+ if(id==="cases")renderCaseChances();
+}
+
+let battle=null;
+
+function chooseTeam(team){
+ if(battle)return;
+ battle={
+  team,
+  day:1,
+  finished:false,
+  map:{},
+  player:{x:team==="red"?1:8,y:Math.floor(Math.random()*10)},
+  lastAttack:{}
+ };
+ generateMap();
+ document.getElementById("teamPanel").style.display="none";
+ document.getElementById("battlePanel").style.display="block";
+ document.getElementById("teamBadge").textContent=team==="red"?"🔴 ЧЕРВОНІ":"🔵 СИНІ";
+ document.getElementById("teamName").textContent=team==="red"?"Червоні":"Сині";
+ addLog("Ти вибрав сторону "+(team==="red"?"червоних":"синіх")+". Змінити її до кінця бою не можна.");
+ renderMap();
+}
+
+function generateMap(){
+ for(let y=0;y<10;y++){
+  for(let x=0;x<10;x++){
+   let owner=x<5?"red":"blue";
+   let id=x+"_"+y;
+   battle.map[id]={
+    x,y,owner,
+    enemy:false,
+    player:false
+   };
+  }
+ }
+ let enemyTeam=battle.team==="red"?"blue":"red";
+ for(let i=0;i<12;i++){
+  let x=battle.team==="red"?5+Math.floor(Math.random()*5):Math.floor(Math.random()*5);
+  let y=Math.floor(Math.random()*10);
+  let cell=battle.map[x+"_"+y];
+  cell.enemy=true;
+ }
+ battle.map[battle.player.x+"_"+battle.player.y].player=true;
+}
+
+function renderMap(){
+ const map=document.getElementById("battleMap");
+ map.innerHTML="";
+ Object.values(battle.map).forEach(cell=>{
+  const el=document.createElement("div");
+  el.className="cell "+(cell.owner==="red"?"red-cell":"blue-cell");
+  if(cell.player)el.classList.add("player");
+  if(cell.enemy)el.classList.add("enemy");
+  if(battle.selectedCell===cell.x+"_"+cell.y)el.classList.add("selected");
+  el.textContent=cell.player?"👤":cell.enemy?"👾":"";
+  el.onclick=()=>selectCell(cell.x,cell.y);
+  map.appendChild(el);
+ });
+ document.getElementById("playerPosition").textContent=
+ battle.player.x+", "+battle.player.y;
+ document.getElementById("enemyCount").textContent=
+ Object.values(battle.map).filter(c=>c.enemy).length;
+ renderWeapon();
+}
+
+function selectCell(x,y){
+ if(!battle||battle.finished)return;
+ battle.selectedCell=x+"_"+y;
+ const cell=battle.map[x+"_"+y];
+ const distance=Math.abs(x-battle.player.x)+Math.abs(y-battle.player.y);
+ document.getElementById("cellInfo").textContent=
+ cell.enemy?"Ворог! Відстань: "+distance+" клітинок.":
+ cell.player?"Це твоя позиція.":
+ "Клітинка "+x+", "+y+". Відстань: "+distance+" клітинок.";
+ renderMap();
+}
+
+function renderWeapon(){
+ const id=data.selectedWeapon;
+ const item=ITEMS[id];
+ document.getElementById("equippedInfo").innerHTML=item?
+ `${item.icon} <b>${item.name}</b><br><span class="muted">Дальність: ${item.range[0]}–${item.range[1]} клітинок · Перезарядка: ${formatTime(item.cooldown)}</span>`:
+ "Зброю не вибрано";
+ const actions=document.getElementById("weaponActions");
+ actions.innerHTML="";
+ const btn=document.createElement("button");
+ btn.textContent="🎯 Вдарити";
+ btn.onclick=useWeapon;
+ btn.disabled=!item||!battle||battle.finished;
+ actions.appendChild(btn);
+}
+
+function useWeapon(){
+ if(!battle||battle.finished)return;
+ const id=data.selectedWeapon;
+ const item=ITEMS[id];
+ if(!item)return;
+ if(!data.inventory[id]){
+  addLog("У тебе немає цього предмета.");
+  return;
+ }
+ const now=Date.now();
+ const last=battle.lastAttack[id]||0;
+ const remaining=item.cooldown*1000-(now-last);
+ if(remaining>0){
+  addLog("Зачекай ще "+formatTime(Math.ceil(remaining/1000))+".");
+  return;
+ }
+ if(!battle.selectedCell){
+  addLog("Спочатку вибери клітинку ворога.");
+  return;
+ }
+ const cell=battle.map[battle.selectedCell];
+ if(!cell||!cell.enemy){
+  addLog("Вибери клітинку, на якій знаходиться ворог.");
+  return;
+ }
+ const distance=Math.abs(cell.x-battle.player.x)+Math.abs(cell.y-battle.player.y);
+ if(distance<item.range[0]||distance>item.range[1]){
+  addLog("Ціль не в радіусі дії цієї зброї.");
+  return;
+ }
+ battle.lastAttack[id]=now;
+ cell.enemy=false;
+ addLog(item.icon+" Ти влучив у ворога предметом «"+item.name+"»!");
+ if(Math.random()<0.3){
+  data.coins+=5;
+  addLog("Ти отримав 5 W Coin за влучання!");
+  save();
+ }
+ battle.selectedCell=null;
+ renderMap();
+ if(Object.values(battle.map).every(c=>!c.enemy)){
+  addLog("Усі вороги переможені! Ти виграв бій!");
+  finishBattle(true);
+ }
+}
+
+function finishBattle(won=false){
+ if(!battle||battle.finished)return;
+ battle.finished=true;
+ data.totalBattles++;
+ if(won){
+  data.wins++;
+  data.coins+=20;
+  addLog("Перемога! Нагорода: 20 W Coin.");
+ }else{
+  data.losses++;
+  addLog("Бій завершено.");
+ }
+ save();
+ document.getElementById("teamPanel").style.display="block";
+ document.getElementById("battlePanel").style.display="none";
+ battle=null;
+}
+
+function addLog(message){
+ const el=document.getElementById("battleLog");
  el.innerHTML=message+"<br>"+el.innerHTML;
 }
 
-function selectRegion(id){
- selected=id;
- document.querySelectorAll(".region").forEach(el=>el.classList.remove("selected"));
- document.getElementById(id).classList.add("selected");
- const r=regions[id];
- document.getElementById("regionInfo").innerHTML=
- `<b>${r.name}</b><br>
- Сторона: ${ownerName(r.owner)}<br>
- Військ: ${r.units}<br>
- Укріплення: ${r.fort}/3<br>
- Сусідні території: ${r.neighbors.map(n=>regions[n].name).join(", ")}`;
+function formatTime(seconds){
+ const m=Math.floor(seconds/60);
+ const s=seconds%60;
+ return m+":"+String(s).padStart(2,"0");
 }
 
-function ownerName(owner){
- return owner==="blue"?"Сині":
- owner==="red"?"Червоні":"Нейтральна";
+function renderInventory(){
+ const el=document.getElementById("inventoryList");
+ el.innerHTML="";
+ Object.keys(data.inventory).forEach(id=>{
+  if(data.inventory[id]<=0)return;
+  const item=ITEMS[id];
+  if(!item)return;
+  const box=document.createElement("div");
+  box.className="item";
+  box.innerHTML=`<div class="item-row">
+   <div><span class="item-icon">${item.icon}</span> <span class="item-name">${item.name}</span>
+   <div class="muted">Кількість: ${data.inventory[id]} · Дальність: ${item.range[0]}–${item.range[1]}</div></div>
+   <button class="${data.selectedWeapon===id?"green":"gray"}">${data.selectedWeapon===id?"Вибрано":"Вибрати"}</button>
+  </div>`;
+  box.querySelector("button").onclick=()=>{
+   data.selectedWeapon=id;
+   save();
+   renderInventory();
+  };
+  el.appendChild(box);
+ });
+ if(!el.innerHTML)el.innerHTML='<p class="muted">Інвентар порожній.</p>';
 }
 
-function update(){
- let army=0,territories=0;
- for(const id in regions){
-  const r=regions[id];
-  const el=document.getElementById(id);
-  el.setAttribute("class","region "+r.owner+(selected===id?" selected":""));
-  const unit=document.getElementById("u"+id.slice(1));
-  unit.textContent=r.units>0?"🪖 "+r.units:"—";
-  if(r.owner==="blue"){army+=r.units;territories++}
+function addItem(id,amount=1){
+ data.inventory[id]=(data.inventory[id]||0)+amount;
+ save();
+}
+
+function renderShop(){
+ const el=document.getElementById("shopList");
+ el.innerHTML="";
+ SHOP_ITEMS.forEach(id=>{
+  const item=ITEMS[id];
+  const box=document.createElement("div");
+  box.className="item";
+  box.innerHTML=`<div class="item-row">
+   <div><b>${item.icon} ${item.name}</b>
+   <div class="muted">Дальність ${item.range[0]}–${item.range[1]} клітинок · Перезарядка ${formatTime(item.cooldown)}</div>
+   <b>🪙 ${item.price} W Coin</b></div>
+   <button>Купити</button>
+  </div>`;
+  box.querySelector("button").onclick=()=>buyItem(id);
+  el.appendChild(box);
+ });
+}
+
+function buyItem(id){
+ const item=ITEMS[id];
+ if(data.coins<item.price){
+  alert("Недостатньо W Coin!");
+  return;
  }
- document.getElementById("money").textContent=money;
- document.getElementById("army").textContent=army;
- document.getElementById("territories").textContent=territories;
- document.getElementById("day").textContent="День "+day;
- if(selected)selectRegion(selected);
+ data.coins-=item.price;
+ addItem(id);
+ renderShop();
+ alert("Ти купив: "+item.name);
 }
 
-Object.keys(regions).forEach(id=>{
- document.getElementById(id).addEventListener("click",()=>selectRegion(id));
-});
-
-function recruit(){
- if(ended||!selected)return;
- const r=regions[selected];
- if(r.owner!=="blue"){log("Наймати війська можна тільки на своїй території.");return}
- if(money<100){log("Недостатньо ресурсів.");return}
- money-=100;
- r.units+=2;
- log("На територію "+r.name+" прибуло 2 загони.");
- update();
-}
-
-function fortify(){
- if(ended||!selected)return;
- const r=regions[selected];
- if(r.owner!=="blue"){log("Укріплювати можна тільки свої території.");return}
- if(money<150){log("Недостатньо ресурсів.");return}
- if(r.fort>=3){log("Тут уже максимальний рівень укріплень.");return}
- money-=150;
- r.fort++;
- log("Територію "+r.name+" укріплено. Рівень: "+r.fort);
- update();
-}
-
-function attack(){
- if(ended||!selected)return;
- const attacker=regions[selected];
- if(attacker.owner!=="blue"){log("Вибери свою територію для атаки.");return}
- if(attacker.units<2){log("Потрібно щонайменше 2 загони.");return}
- const targets=attacker.neighbors.filter(id=>regions[id].owner!=="blue");
- if(targets.length===0){log("Поруч немає територій для атаки.");return}
- const targetId=targets[0];
- const target=regions[targetId];
- const power=attacker.units+Math.floor(Math.random()*3);
- const defense=target.units+target.fort*2+Math.floor(Math.random()*3);
- attacker.units=Math.max(1,attacker.units-2);
- if(power>defense){
-  target.owner="blue";
-  target.units=Math.max(1,power-defense);
-  target.fort=0;
-  log("Перемога! Ти захопив територію "+target.name+".");
+function updateRoulette(){
+ const remaining=86400-(Date.now()-data.lastRoulette)/1000;
+ const btn=document.getElementById("rouletteButton");
+ if(remaining>0){
+  btn.disabled=true;
+  document.getElementById("rouletteTimer").textContent=
+  "Наступна безкоштовна рулетка через "+formatTime(Math.ceil(remaining));
  }else{
-  target.units=Math.max(0,target.units-1);
-  log("Атака на "+target.name+" не вдалася.");
+  btn.disabled=false;
+  document.getElementById("rouletteTimer").textContent="Рулетка доступна!";
  }
- update();
- checkVictory();
 }
 
-function enemyTurn(){
- for(const id of Object.keys(regions)){
-  const r=regions[id];
-  if(r.owner!=="red")continue;
-  const targets=r.neighbors.filter(n=>regions[n].owner!=="red");
-  if(targets.length&&r.units>=3&&Math.random()<0.55){
-   const tid=targets[Math.floor(Math.random()*targets.length)];
-   const t=regions[tid];
-   const power=r.units+Math.floor(Math.random()*3);
-   const defense=t.units+t.fort*2+Math.floor(Math.random()*3);
-   r.units=Math.max(1,r.units-2);
-   if(power>defense){
-    t.owner="red";
-    t.units=Math.max(1,power-defense);
-    t.fort=0;
-    log("Супротивник захопив територію "+t.name+"!");
-   }else{
-    t.units=Math.max(0,t.units-1);
-    log("Супротивник атакував "+t.name+", але не зміг її захопити.");
-   }
+function spinRoulette(){
+ if((Date.now()-data.lastRoulette)<86400000){
+  updateRoulette();
+  return;
+ }
+ const available=["stick","stone","stick","stone","pistol"];
+ const id=available[Math.floor(Math.random()*available.length)];
+ data.lastRoulette=Date.now();
+ addItem(id);
+ document.getElementById("rouletteResult").innerHTML=
+ "🎉 Тобі випало: <b>"+ITEMS[id].icon+" "+ITEMS[id].name+"</b>!";
+ updateRoulette();
+ save();
+}
+
+function renderCaseChances(){
+ const el=document.getElementById("caseChances");
+ el.innerHTML="";
+ CASE_ITEMS.forEach(entry=>{
+  const item=ITEMS[entry.id];
+  const row=document.createElement("div");
+  row.className="statline";
+  row.innerHTML=`<span>${item.icon} ${item.name}</span><b>${entry.chance}%</b>`;
+  el.appendChild(row);
+ });
+}
+
+function openCase(){
+ if(data.coins<50){
+  alert("Потрібно 50 W Coin!");
+  return;
+ }
+ data.coins-=50;
+ const roll=Math.random()*100;
+ let total=0;
+ let selected=CASE_ITEMS[0];
+ for(const entry of CASE_ITEMS){
+  total+=entry.chance;
+  if(roll<total){
+   selected=entry;
+   break;
   }
  }
+ addItem(selected.id);
+ document.getElementById("caseResult").innerHTML=
+ "🎉 ВИПАЛО: <h2>"+ITEMS[selected.id].icon+" "+ITEMS[selected.id].name+"</h2><span class='muted'>Шанс випадіння: "+selected.chance+"%</span>";
+ save();
 }
 
-function endTurn(){
- if(ended)return;
- day++;
- money+=100;
- Object.values(regions).forEach(r=>{
-  if(r.owner==="blue"&&r.units>0)r.units+=1;
- });
- enemyTurn();
- log("Настав день "+day+". Ти отримав 100 ресурсів.");
- update();
- checkVictory();
+function renderProfile(){
+ document.getElementById("profileId").textContent=data.id;
+ document.getElementById("profileName").textContent=data.name;
+ document.getElementById("wins").textContent=data.wins;
+ document.getElementById("losses").textContent=data.losses;
+ document.getElementById("totalBattles").textContent=data.totalBattles;
+ document.getElementById("itemCount").textContent=
+ Object.values(data.inventory).reduce((a,b)=>a+b,0);
+ document.getElementById("refLink").value=
+ "https://t.me/TumanCommand_bot?start=ref_"+data.id;
 }
 
-function checkVictory(){
- const blue=Object.values(regions).filter(r=>r.owner==="blue").length;
- const red=Object.values(regions).filter(r=>r.owner==="red").length;
- if(blue===0||red===0){
-  ended=true;
-  log(blue===0?"Поразка! Твої території захоплено.":"ПЕРЕМОГА! Ти захопив усі території ворога!");
+function copyReferral(){
+ const input=document.getElementById("refLink");
+ input.select();
+ input.setSelectionRange(0,99999);
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(input.value);
+ }else{
+  document.execCommand("copy");
  }
+ alert("Посилання скопійовано!");
 }
 
-update();
+function activatePromo(){
+ const code=document.getElementById("promoInput").value.trim().toUpperCase();
+ const result=document.getElementById("promoResult");
+ const promos={
+  "PESTUU":100,
+  "NEWYEAR":50,
+  "START":25
+ };
+ if(data.usedPromos.includes(code)){
+  result.textContent="Цей промокод уже використано.";
+  return;
+ }
+ if(!promos[code]){
+  result.textContent="Неправильний промокод.";
+  return;
+ }
+ data.coins+=promos[code];
+ data.usedPromos.push(code);
+ save();
+ result.textContent="Успішно! Ти отримав "+promos[code]+" W Coin.";
+}
+
+updateHeader();
+renderInventory();
+renderShop();
+renderCaseChances();
+renderProfile();
+updateRoulette();
+setInterval(updateRoulette,1000);
 </script>
 </body>
 </html>
