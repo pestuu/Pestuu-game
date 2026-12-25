@@ -1,594 +1,500 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10151e">
-<title>PESTUU GAME</title>
+<title>Pestuu Game — Winter Update</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10151e;color:#fff;font-family:Arial,sans-serif}
-header{background:#192332;padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #344358}
-.logo{font-size:23px;font-weight:900;color:#63b5ff}
-.coins{font-size:13px;color:#ffd66b}
-nav{display:flex;overflow-x:auto;background:#182331;padding:8px;gap:6px}
-nav button{white-space:nowrap;background:#29394c}
-button{border:0;border-radius:9px;padding:11px 14px;background:#287bc1;color:white;font-weight:bold;cursor:pointer}
+:root{
+  --bg:#071525;--panel:#10263d;--panel2:#17334e;
+  --blue:#238cff;--red:#ff4d62;--gold:#ffd166;
+  --text:#f1f7ff;--muted:#a9bfd4;
+}
+body{
+  margin:0;background:linear-gradient(145deg,#061321,#102b46 60%,#071525);
+  color:var(--text);font-family:Arial,sans-serif;min-height:100vh;
+  overflow-x:hidden;
+}
+.snow{
+  position:fixed;top:-20px;color:#fff;pointer-events:none;
+  z-index:1000;animation:fall linear infinite;opacity:.8;
+}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+header{
+  padding:17px 12px;text-align:center;
+  background:linear-gradient(90deg,#0b2745,#174b70,#0b2745);
+  border-bottom:2px solid #4ebdff;
+  box-shadow:0 5px 25px #0008;
+}
+header h1{margin:0;font-size:27px;letter-spacing:2px}
+header p{margin:7px 0 0;color:#b9e5ff;font-size:12px}
+nav{
+  display:flex;gap:7px;padding:10px;overflow-x:auto;
+  background:#091b2c;position:sticky;top:0;z-index:20;
+}
+nav button{
+  flex:1;min-width:80px;background:#183650;color:white;
+  border:1px solid #315b7a;border-radius:10px;padding:11px 8px;
+  font-weight:bold;cursor:pointer;
+}
+nav button.active{background:#1686db;border-color:#83d7ff}
+main{max-width:1100px;margin:auto;padding:12px}
+.page{display:none}.page.active{display:block}
+.panel{
+  background:linear-gradient(145deg,#122c45,#0d2136);
+  border:1px solid #315575;border-radius:15px;
+  padding:14px;margin-bottom:13px;box-shadow:0 7px 20px #0004;
+}
+h2{font-size:19px;margin:0 0 12px}
+h3{font-size:15px;margin:10px 0}
+button{
+  cursor:pointer;color:white;border:0;border-radius:10px;
+  padding:11px 14px;font-weight:bold;
+}
+.primary{background:linear-gradient(135deg,#168be8,#0861b6)}
+.secondary{background:#31516d}
+.gold{background:linear-gradient(135deg,#e9a82b,#a96a0c);color:#211500}
+.danger{background:#a82d43}
 button:disabled{opacity:.4;cursor:not-allowed}
-button.red{background:#a93636}
-button.green{background:#238653}
-button.gold{background:#a87920}
-button.gray{background:#3b4b5c}
-main{max-width:850px;margin:auto;padding:12px}
-.page{display:none}
-.page.active{display:block}
-.panel{background:#1b2837;border:1px solid #34465a;border-radius:13px;padding:14px;margin:12px 0}
-h2{font-size:19px;margin:4px 0 13px}
-h3{font-size:16px;margin:5px 0 12px;color:#a9d2f6}
-.muted{color:#a9b8c9;font-size:13px;line-height:1.5}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.stat{
+  flex:1;min-width:90px;background:#17334e;padding:10px;
+  border-radius:10px;text-align:center;font-size:13px;
+}
+.stat strong{display:block;font-size:20px;margin-top:4px}
 .team-choice{display:flex;gap:10px}
-.team-choice button{flex:1;padding:18px 8px;font-size:18px}
-.red-team{background:#a93636}
-.blue-team{background:#246db0}
-.grid-wrap{overflow:auto;padding:5px 0}
-#battleMap{display:grid;grid-template-columns:repeat(10,minmax(29px,1fr));gap:3px;min-width:320px}
-.cell{aspect-ratio:1;border-radius:4px;background:#59616c;display:flex;align-items:center;justify-content:center;font-size:15px;border:1px solid #ffffff12;cursor:pointer;position:relative}
-.cell.red-cell{background:#9b383d}
-.cell.blue-cell{background:#2469a5}
-.cell.selected{outline:3px solid #ffdf70;z-index:2}
-.cell.player{box-shadow:inset 0 0 0 2px #fff}
-.cell.enemy:after{content:"";position:absolute;inset:4px;border:2px solid #ffdddd;border-radius:50%;pointer-events:none}
-.bar{height:9px;background:#394858;border-radius:20px;overflow:hidden;margin:8px 0}
-.bar span{display:block;height:100%;background:#4caf7c}
-.item{background:#253548;border:1px solid #3c5066;padding:12px;border-radius:10px;margin:8px 0}
-.item-row{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.item-name{font-weight:bold}
-.item-icon{font-size:24px}
-.grid-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.grid-items .item{margin:0}
-input{width:100%;padding:12px;background:#111c29;border:1px solid #465b70;border-radius:9px;color:white;margin:7px 0}
-.statline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #ffffff12;font-size:14px}
-#log{max-height:130px;overflow:auto;font-size:12px;color:#bdcbd9;line-height:1.6}
-.badge{display:inline-block;padding:5px 9px;border-radius:7px;background:#34475b;font-size:12px}
-footer{text-align:center;color:#65788b;font-size:11px;padding:20px}
-@media(max-width:480px){.grid-items{grid-template-columns:1fr 1fr}header{padding:13px}.logo{font-size:19px}}
+.team-choice button{flex:1;padding:16px}
+.blue{background:#126bc5}.red{background:#c52d46}
+#mapWrap{overflow:auto;padding:5px;background:#071522;border-radius:12px}
+#map{
+  display:grid;grid-template-columns:repeat(24,minmax(22px,1fr));
+  gap:2px;min-width:600px;
+}
+.cell{
+  aspect-ratio:1;border-radius:3px;position:relative;
+  border:1px solid #ffffff18;cursor:pointer;min-width:0;
+  transition:filter .12s,transform .12s;
+}
+.cell.blueCell{background:linear-gradient(145deg,#238fff,#0754a2)}
+.cell.redCell{background:linear-gradient(145deg,#ff5d6e,#a51e39)}
+.cell:hover{filter:brightness(1.5);transform:scale(1.08);z-index:2}
+.cell.mine:after{
+  content:"❄️";position:absolute;inset:0;display:grid;
+  place-items:center;font-size:clamp(8px,1.5vw,14px);
+}
+.cell.selected{outline:2px solid white;outline-offset:1px}
+.cell.front:before{
+  content:"";position:absolute;inset:0;border:1px solid #ffe28a;
+  border-radius:3px;pointer-events:none;
+}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:10px 0}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px}
+.item-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.item{
+  background:#17334e;border:1px solid #345a78;border-radius:10px;
+  padding:10px;text-align:center;cursor:pointer;
+}
+.item.selected{border:2px solid #ffd166;background:#294866}
+.item .emoji{font-size:27px}
+.item small{display:block;color:#b8cde0;margin-top:5px}
+.message{color:#bde7ff;font-size:13px;min-height:20px;margin-top:9px}
+.wheel-area{text-align:center;padding:10px}
+.wheel{
+  width:min(290px,75vw);height:min(290px,75vw);border-radius:50%;
+  margin:15px auto;position:relative;border:8px solid #e6c16b;
+  background:conic-gradient(
+    #ef485c 0deg 45deg,#246fc1 45deg 90deg,
+    #9b62d6 90deg 135deg,#27a58c 135deg 180deg,
+    #e6a832 180deg 225deg,#277ab7 225deg 270deg,
+    #d94b8a 270deg 315deg,#55a75b 315deg 360deg
+  );
+  box-shadow:0 0 25px #53baff66,inset 0 0 15px #0008;
+  transition:transform 5s cubic-bezier(.12,.72,.08,1);
+}
+.wheel:after{
+  content:"❄";position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%);width:55px;height:55px;
+  display:grid;place-items:center;background:#f7d77c;
+  border-radius:50%;font-size:28px;color:#17446a;
+  border:4px solid #fff;
+}
+.pointer{
+  width:0;height:0;border-left:15px solid transparent;
+  border-right:15px solid transparent;border-top:27px solid white;
+  margin:auto;position:relative;z-index:2;
+}
+.wheel-labels{
+  display:flex;justify-content:center;flex-wrap:wrap;gap:8px;
+  font-size:12px;color:#c5d9eb;
+}
+.case-box{
+  width:190px;height:150px;margin:22px auto;
+  display:grid;place-items:center;font-size:85px;
+  background:linear-gradient(145deg,#254e70,#102940);
+  border:3px solid #e6c16b;border-radius:20px;
+  box-shadow:0 0 25px #e6c16b44;
+  transition:transform .3s,filter .3s;
+}
+.case-box.opening{animation:shake .14s infinite;filter:brightness(1.7)}
+.case-box.opened{animation:pop .65s ease}
+@keyframes shake{
+  0%{transform:translateX(-7px) rotate(-4deg)}
+  50%{transform:translateX(7px) rotate(4deg)}
+  100%{transform:translateX(-7px) rotate(-4deg)}
+}
+@keyframes pop{
+  0%{transform:scale(.7);opacity:.3}
+  65%{transform:scale(1.2);filter:brightness(2)}
+  100%{transform:scale(1);opacity:1}
+}
+.reward{
+  display:none;text-align:center;padding:13px;
+  border:1px solid #e6c16b;border-radius:12px;
+  background:#4b3b1c;margin:10px 0;
+}
+.reward.show{display:block;animation:pop .5s}
+.reward strong{font-size:20px;color:#ffe18a}
+.profile-line{padding:9px;border-bottom:1px solid #29445d}
+input{
+  background:#071a2b;border:1px solid #41617d;color:white;
+  border-radius:9px;padding:12px;width:100%;margin:6px 0;
+}
+.small{font-size:12px;color:#a9bfd4}
+@media(max-width:600px){
+  header h1{font-size:22px}
+  main{padding:8px}
+  .panel{padding:11px}
+  nav button{font-size:12px;padding:10px 6px}
+}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">PESTUU GAME</div>
-  <div class="coins">🪙 <span id="coinDisplay">0</span> W COIN</div>
+  <h1>❄️ PESTUU GAME ❄️</h1>
+  <p>WINTER UPDATE • Захоплюй території • Перемагай!</p>
 </header>
 
 <nav>
-  <button onclick="showPage('battle')">⚔️ Бій</button>
-  <button onclick="showPage('inventory')">🎒 Предмети</button>
-  <button onclick="showPage('shop')">🛒 Магазин</button>
-  <button onclick="showPage('roulette')">🎰 Рулетка</button>
-  <button onclick="showPage('cases')">🎁 Кейси</button>
-  <button onclick="showPage('profile')">👤 Профіль</button>
+  <button class="active" onclick="showPage('battle',this)">⚔️ Бій</button>
+  <button onclick="showPage('inventory',this)">🎒 Інвентар</button>
+  <button onclick="showPage('shop',this)">🛒 Магазин</button>
+  <button onclick="showPage('wheel',this)">🎡 Рулетка</button>
+  <button onclick="showPage('case',this)">🎁 Кейс</button>
+  <button onclick="showPage('profile',this)">👤 Профіль</button>
 </nav>
 
 <main>
-
 <section id="battle" class="page active">
-  <div class="panel" id="teamPanel">
-    <h2>⚔️ Вибір сторони</h2>
-    <p class="muted">Обери сторону перед початком бою. До завершення цього бою змінити її буде неможливо.</p>
-    <div class="team-choice">
-      <button class="red-team" onclick="chooseTeam('red')">🔴 ЧЕРВОНІ</button>
-      <button class="blue-team" onclick="chooseTeam('blue')">🔵 СИНІ</button>
+  <div class="panel">
+    <div class="stats">
+      <div class="stat">🪙 W Coin<strong id="coins">100</strong></div>
+      <div class="stat">🔵 Сині<strong id="blueCount">0</strong></div>
+      <div class="stat">🔴 Червоні<strong id="redCount">0</strong></div>
+      <div class="stat">🗺️ Клітинки<strong>432</strong></div>
     </div>
-  </div>
-
-  <div class="panel" id="battlePanel" style="display:none">
-    <div class="item-row">
-      <h2>🗺️ Випадкова карта</h2>
-      <span class="badge" id="teamBadge"></span>
+    <h2>⚔️ Вибір команди</h2>
+    <div id="teamChoice" class="team-choice">
+      <button class="blue" onclick="chooseTeam('blue')">🔵 СИНЯ КОМАНДА</button>
+      <button class="red" onclick="chooseTeam('red')">🔴 ЧЕРВОНА КОМАНДА</button>
     </div>
-    <p class="muted">Карта складається з клітинок. Твоя команда займає свою половину, ворог — протилежну.</p>
-    <div class="statline"><span>Твоя сторона</span><b id="teamName"></b></div>
-    <div class="statline"><span>Твій персонаж</span><b id="playerPosition">—</b></div>
-    <div class="statline"><span>Ворогів на карті</span><b id="enemyCount">0</b></div>
-    <div class="grid-wrap"><div id="battleMap"></div></div>
-    <p class="muted" id="cellInfo">Вибери клітинку ворога в радіусі дії своєї зброї.</p>
-    <div class="item">
-      <h3>🎯 Обрана зброя</h3>
-      <div id="equippedInfo">Нічого не вибрано</div>
-      <div id="weaponActions"></div>
-    </div>
-    <button class="gray" onclick="showPage('inventory')">🎒 Відкрити інвентар</button>
-    <button class="red" onclick="finishBattle()">🏁 Завершити бій</button>
+    <p class="small" id="teamStatus">Обери сторону. Після вибору змінити її можна буде лише після завершення бою.</p>
   </div>
 
   <div class="panel">
-    <h3>📜 Журнал бою</h3>
-    <div id="battleLog">Очікується початок бою.</div>
+    <h2>🗺️ Поле битви 24×18</h2>
+    <div class="legend">
+      <span><i class="dot" style="background:#238fff"></i>Сині</span>
+      <span><i class="dot" style="background:#ff5d6e"></i>Червоні</span>
+      <span>❄️ Твоя позиція</span>
+      <span>Жовта рамка — фронт</span>
+    </div>
+    <div id="mapWrap"><div id="map"></div></div>
+    <p class="small">Натисни на ворожу клітинку з жовтою рамкою, щоб атакувати. Атаки проводяться по лінії фронту.</p>
+    <div class="message" id="battleMessage">Обери команду, щоб почати.</div>
+  </div>
+
+  <div class="panel">
+    <h2>⚔️ Обрана зброя</h2>
+    <div class="item-list" id="battleItems"></div>
+    <p class="small" id="weaponInfo">Вибери предмет для атаки.</p>
   </div>
 </section>
 
 <section id="inventory" class="page">
   <div class="panel">
-    <h2>🎒 Інвентар</h2>
-    <p class="muted">Тут зберігаються отримані предмети. Вибери зброю, щоб використовувати її в бою.</p>
-    <div id="inventoryList"></div>
+    <h2>🎒 Мій інвентар</h2>
+    <div class="item-list" id="inventoryItems"></div>
   </div>
 </section>
 
 <section id="shop" class="page">
   <div class="panel">
     <h2>🛒 Магазин</h2>
-    <p class="muted">Купуй предмети за W Coin.</p>
-    <div id="shopList"></div>
+    <div class="item-list">
+      <div class="item"><div class="emoji">🪵</div><b>Палка</b><small>1–3 клітинки</small><small>Ціна: 20 W Coin</small><button class="primary" onclick="buy('stick',20)">Купити</button></div>
+      <div class="item"><div class="emoji">🪨</div><b>Камінь</b><small>2–5 клітинок</small><small>Ціна: 40 W Coin</small><button class="primary" onclick="buy('stone',40)">Купити</button></div>
+      <div class="item"><div class="emoji">🔫</div><b>Пістолет</b><small>5–10 клітинок</small><small>Ціна: 100 W Coin</small><button class="primary" onclick="buy('gun',100)">Купити</button></div>
+    </div>
+    <p class="small">Ціни в магазині — демонстраційні.</p>
   </div>
 </section>
 
-<section id="roulette" class="page">
-  <div class="panel">
-    <h2>🎰 Безкоштовна рулетка</h2>
-    <p class="muted">Отримуй випадковий предмет безкоштовно. Рулетка доступна раз на 24 години.</p>
-    <div style="font-size:65px;text-align:center;padding:15px">🎁</div>
-    <div id="rouletteTimer" class="muted" style="text-align:center"></div>
-    <button class="green" style="width:100%;margin-top:12px" id="rouletteButton" onclick="spinRoulette()">КРУТИТИ РУЛЕТКУ</button>
-    <div id="rouletteResult" style="text-align:center;padding:12px"></div>
+<section id="wheel" class="page">
+  <div class="panel wheel-area">
+    <h2>🎡 Безкоштовна рулетка</h2>
+    <p class="small">Крути колесо та отримуй випадкову нагороду!</p>
+    <div class="pointer"></div>
+    <div class="wheel" id="wheel"></div>
+    <div class="wheel-labels">
+      <span>🪙 Монети</span><span>🪵 Палка</span>
+      <span>🪨 Камінь</span><span>❄️ Сюрприз</span>
+    </div>
+    <button class="gold" id="spinButton" onclick="spinWheel()">КРУТИТИ КОЛЕСО</button>
+    <p class="message" id="wheelMessage">Удачі! 🍀</p>
   </div>
 </section>
 
-<section id="cases" class="page">
-  <div class="panel">
-    <h2>🎄 Новорічний донат-кейс</h2>
-    <p class="muted">У кейсі можуть випасти спеціальні новорічні предмети.</p>
-    <div style="font-size:65px;text-align:center;padding:12px">🎁❄️</div>
-    <div class="statline"><span>Ціна кейса</span><b>50 W Coin</b></div>
-    <div id="caseChances"></div>
-    <button class="gold" style="width:100%;margin-top:12px" onclick="openCase()">ВІДКРИТИ КЕЙС — 50 W COIN</button>
-    <div id="caseResult" style="text-align:center;padding:12px"></div>
+<section id="case" class="page">
+  <div class="panel" style="text-align:center">
+    <h2>🎁 Новорічний донат-кейс</h2>
+    <p>Вартість відкриття: <b style="color:#ffd166">50 W Coin</b></p>
+    <div class="case-box" id="caseBox">🎁</div>
+    <button class="gold" id="openCaseButton" onclick="openCase()">ВІДКРИТИ КЕЙС</button>
+    <div class="reward" id="caseReward"></div>
+    <p class="small">У кейсі можуть бути новорічні предмети та зброя.</p>
   </div>
 </section>
 
 <section id="profile" class="page">
   <div class="panel">
     <h2>👤 Профіль гравця</h2>
-    <div class="statline"><span>ID гравця</span><b id="profileId">—</b></div>
-    <div class="statline"><span>Ім'я</span><b id="profileName">Гравець</b></div>
-    <div class="statline"><span>Перемоги</span><b id="wins">0</b></div>
-    <div class="statline"><span>Поразки</span><b id="losses">0</b></div>
-    <div class="statline"><span>Усього боїв</span><b id="totalBattles">0</b></div>
-    <div class="statline"><span>Предметів</span><b id="itemCount">0</b></div>
-  </div>
-
-  <div class="panel">
-    <h3>🔗 Реферальне посилання</h3>
-    <p class="muted">Запрошуй друзів за своїм посиланням.</p>
-    <input id="refLink" readonly>
-    <button onclick="copyReferral()" class="green">Скопіювати посилання</button>
-  </div>
-
-  <div class="panel">
+    <div class="profile-line">🆔 ID: <b id="playerId"></b></div>
+    <div class="profile-line">🪙 Монети: <b id="profileCoins"></b></div>
+    <div class="profile-line">🔵 Захоплено клітинок: <b id="profileCells"></b></div>
+    <div class="profile-line">🏆 Перемоги: <b>0</b></div>
     <h3>🎟️ Промокод</h3>
-    <p class="muted">Введи промокод, щоб отримати нагороду.</p>
     <input id="promoInput" placeholder="Введи промокод">
-    <button onclick="activatePromo()">Активувати</button>
-    <div id="promoResult" class="muted"></div>
+    <button class="primary" onclick="usePromo()">Активувати</button>
+    <p class="message" id="promoMessage"></p>
+    <h3>🔗 Реферальне посилання</h3>
+    <p class="small">Реферальна система буде підключена після налаштування Telegram-бота.</p>
   </div>
 </section>
-
 </main>
-<footer>PESTUU GAME · GAME PROTOTYPE</footer>
 
 <script>
-const ITEMS = {
- stick:{name:"Палка",icon:"🪵",range:[1,3],cooldown:180,price:100},
- stone:{name:"Камінь",icon:"🪨",range:[2,5],cooldown:300,price:150},
- pistol:{name:"Пістолет",icon:"🔫",range:[5,10],cooldown:599,price:500},
- deagle:{name:"Пістолет Дігл",icon:"🔫",range:[5,10],cooldown:599,price:0},
- autoPistol:{name:"Автомат-пістолет",icon:"🔫",range:[5,10],cooldown:599,price:0},
- grenade:{name:"Граната",icon:"💣",range:[1,4],cooldown:300,price:0},
- mine:{name:"Міна",icon:"💥",range:[1,3],cooldown:300,price:0},
- sword:{name:"Меч",icon:"⚔️",range:[1,3],cooldown:180,price:0},
- winterGloves:{name:"Зимні перчатки",icon:"🥊",range:[1,3],cooldown:180,price:0},
- snowGloves:{name:"Сніжні перчатки",icon:"❄️",range:[1,3],cooldown:180,price:0},
- santaStaff:{name:"Посох Діда Мороза",icon:"🎅",range:[2,5],cooldown:300,price:0},
- deerStone:{name:"Камінь оленя",icon:"🦌",range:[2,5],cooldown:300,price:0}
+const W=24,H=18;
+const definitions={
+ stick:{name:"Палка",emoji:"🪵",min:1,max:3,cooldown:180},
+ stone:{name:"Камінь",emoji:"🪨",min:2,max:5,cooldown:300},
+ gun:{name:"Пістолет",emoji:"🔫",min:5,max:10,cooldown:599},
+ grenade:{name:"Граната",emoji:"💣",min:1,max:5,cooldown:300},
+ mine:{name:"Міна",emoji:"💥",min:1,max:4,cooldown:300},
+ sword:{name:"Новорічний меч",emoji:"⚔️",min:2,max:5,cooldown:240},
+ gloves:{name:"Зимові перчатки",emoji:"🥊",min:1,max:3,cooldown:180},
+ snowgloves:{name:"Сніжні перчатки",emoji:"❄️",min:1,max:3,cooldown:180},
+ staff:{name:"Посох Діда Мороза",emoji:"🎅",min:2,max:5,cooldown:240},
+ deer:{name:"Камінь оленя",emoji:"🦌",min:2,max:5,cooldown:240},
+ auto:{name:"Автомат-пістолет",emoji:"🔫",min:5,max:10,cooldown:599},
+ deagle:{name:"Пістолет Дігл",emoji:"🔫",min:5,max:10,cooldown:599}
 };
-
-const CASE_ITEMS = [
- {id:"deagle",chance:1},
- {id:"autoPistol",chance:1},
- {id:"grenade",chance:5},
- {id:"mine",chance:3},
- {id:"sword",chance:30},
- {id:"winterGloves",chance:10},
- {id:"snowGloves",chance:10},
- {id:"santaStaff",chance:20},
- {id:"deerStone",chance:20}
-];
-
-const SHOP_ITEMS = ["stick","stone","pistol"];
-
-function newId(){
- return Math.floor(100000+Math.random()*900000);
-}
-
-function loadData(){
- try{
-  return JSON.parse(localStorage.getItem("pestuu_data"))||null;
- }catch(e){return null}
-}
-
-let data=loadData()||{
- id:newId(),
- name:"Гравець",
- coins:100,
- inventory:{stick:1},
- selectedWeapon:"stick",
- wins:0,
- losses:0,
- totalBattles:0,
- lastRoulette:0,
- usedPromos:[],
- referrals:0
-};
+let cells=[],team=null,selectedWeapon="stick",coins=100;
+let inventory={stick:1,stone:0,gun:0};
+let cooldowns={},lastSpin=0,caseBusy=false;
+let playerId=localStorage.getItem("pestuu_id");
+if(!playerId){playerId="P"+Math.floor(100000+Math.random()*900000);localStorage.setItem("pestuu_id",playerId)}
+const $=id=>document.getElementById(id);
 
 function save(){
- localStorage.setItem("pestuu_data",JSON.stringify(data));
- updateHeader();
+ localStorage.setItem("pestuu_demo",JSON.stringify({
+  cells,team,coins,inventory,cooldowns,lastSpin
+ }));
 }
-
-function updateHeader(){
- document.getElementById("coinDisplay").textContent=data.coins;
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem("pestuu_demo")||"null");
+  if(d){
+   cells=d.cells||[];team=d.team||null;coins=d.coins??100;
+   inventory=d.inventory||inventory;cooldowns=d.cooldowns||{};
+   lastSpin=d.lastSpin||0;
+  }
+ }catch(e){}
 }
-
-function showPage(id){
+function showPage(id,btn){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- if(id==="inventory")renderInventory();
- if(id==="shop")renderShop();
- if(id==="profile")renderProfile();
- if(id==="roulette")updateRoulette();
- if(id==="cases")renderCaseChances();
+ $(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ renderInventory();updateStats();
 }
-
-let battle=null;
-
-function chooseTeam(team){
- if(battle)return;
- battle={
-  team,
-  day:1,
-  finished:false,
-  map:{},
-  player:{x:team==="red"?1:8,y:Math.floor(Math.random()*10)},
-  lastAttack:{}
- };
- generateMap();
- document.getElementById("teamPanel").style.display="none";
- document.getElementById("battlePanel").style.display="block";
- document.getElementById("teamBadge").textContent=team==="red"?"🔴 ЧЕРВОНІ":"🔵 СИНІ";
- document.getElementById("teamName").textContent=team==="red"?"Червоні":"Сині";
- addLog("Ти вибрав сторону "+(team==="red"?"червоних":"синіх")+". Змінити її до кінця бою не можна.");
- renderMap();
-}
-
 function generateMap(){
- for(let y=0;y<10;y++){
-  for(let x=0;x<10;x++){
-   let owner=x<5?"red":"blue";
-   let id=x+"_"+y;
-   battle.map[id]={
-    x,y,owner,
-    enemy:false,
-    player:false
-   };
+ cells=[];
+ // Випадкова звивиста лінія фронту.
+ let front=Array.from({length:W},()=>Math.floor(H/2)+(Math.floor(Math.random()*5)-2));
+ for(let x=1;x<W;x++)front[x]=Math.max(3,Math.min(H-3,front[x-1]+Math.floor(Math.random()*3)-1));
+ for(let y=0;y<H;y++){
+  for(let x=0;x<W;x++){
+   cells.push({x,y,owner:y<front[x]?"blue":"red"});
   }
  }
- let enemyTeam=battle.team==="red"?"blue":"red";
- for(let i=0;i<12;i++){
-  let x=battle.team==="red"?5+Math.floor(Math.random()*5):Math.floor(Math.random()*5);
-  let y=Math.floor(Math.random()*10);
-  let cell=battle.map[x+"_"+y];
-  cell.enemy=true;
+ // Невеликі випадкові нерівності територій.
+ for(let i=0;i<65;i++){
+  let x=Math.floor(Math.random()*W),y=Math.floor(Math.random()*H);
+  let c=cells[y*W+x],near=cells.filter(n=>Math.abs(n.x-x)+Math.abs(n.y-y)===1);
+  if(near.length&&Math.random()<.5)c.owner=near[Math.floor(Math.random()*near.length)].owner;
  }
- battle.map[battle.player.x+"_"+battle.player.y].player=true;
 }
-
+function chooseTeam(t){
+ if(team){$("battleMessage").textContent="Ти вже обрав команду. Змінити її можна після завершення бою.";return}
+ team=t;
+ $("teamChoice").innerHTML=t==="blue"
+  ?'<button class="blue" disabled>🔵 ТВОЯ КОМАНДА</button>'
+  :'<button class="red" disabled>🔴 ТВОЯ КОМАНДА</button>';
+ $("teamStatus").textContent="Команда заблокована до завершення бою.";
+ $("battleMessage").textContent="Ти граєш за "+(t==="blue"?"синіх 🔵":"червоних 🔴")+". Обери зброю та атакуй фронт!";
+ renderMap();renderWeapons();save();
+}
+function isFront(c){
+ return cells.some(n=>n.owner===team&&Math.abs(n.x-c.x)+Math.abs(n.y-c.y)===1);
+}
 function renderMap(){
- const map=document.getElementById("battleMap");
- map.innerHTML="";
- Object.values(battle.map).forEach(cell=>{
+ const map=$("map");map.innerHTML="";
+ if(!cells.length)generateMap();
+ cells.forEach((c,i)=>{
   const el=document.createElement("div");
-  el.className="cell "+(cell.owner==="red"?"red-cell":"blue-cell");
-  if(cell.player)el.classList.add("player");
-  if(cell.enemy)el.classList.add("enemy");
-  if(battle.selectedCell===cell.x+"_"+cell.y)el.classList.add("selected");
-  el.textContent=cell.player?"👤":cell.enemy?"👾":"";
-  el.onclick=()=>selectCell(cell.x,cell.y);
+  el.className="cell "+(c.owner==="blue"?"blueCell":"redCell");
+  if(c.owner===team)el.classList.add("mine");
+  if(team&&c.owner!==team&&isFront(c))el.classList.add("front");
+  el.title=`Клітинка ${c.x+1}, ${c.y+1}`;
+  el.onclick=()=>attack(i);
   map.appendChild(el);
  });
- document.getElementById("playerPosition").textContent=
- battle.player.x+", "+battle.player.y;
- document.getElementById("enemyCount").textContent=
- Object.values(battle.map).filter(c=>c.enemy).length;
- renderWeapon();
+ updateStats();
 }
-
-function selectCell(x,y){
- if(!battle||battle.finished)return;
- battle.selectedCell=x+"_"+y;
- const cell=battle.map[x+"_"+y];
- const distance=Math.abs(x-battle.player.x)+Math.abs(y-battle.player.y);
- document.getElementById("cellInfo").textContent=
- cell.enemy?"Ворог! Відстань: "+distance+" клітинок.":
- cell.player?"Це твоя позиція.":
- "Клітинка "+x+", "+y+". Відстань: "+distance+" клітинок.";
- renderMap();
+function attack(i){
+ if(!team){$("battleMessage").textContent="Спочатку обери команду!";return}
+ const c=cells[i];
+ if(c.owner===team){$("battleMessage").textContent="Це твоя клітинка.";return}
+ if(!isFront(c)){ $("battleMessage").textContent="Атакувати можна лише клітинки на лінії фронту!";return}
+ const item=definitions[selectedWeapon];
+ if(!inventory[selectedWeapon]){$("battleMessage").textContent="У тебе немає цього предмета.";return}
+ const now=Date.now(),ready=cooldowns[selectedWeapon]||0;
+ if(now<ready){
+  $("battleMessage").textContent="Зачекай ще "+formatTime(Math.ceil((ready-now)/1000))+".";return
+ }
+ const power=Math.floor(Math.random()*(item.max-item.min+1))+item.min;
+ // Захоплюємо вибрану клітинку та сусідні ворожі клітинки,
+ // але кожна наступна має торкатися вже захопленої території.
+ let queue=[i],captured=[],seen=new Set();
+ while(queue.length&&captured.length<power){
+  const current=queue.shift();if(seen.has(current))continue;seen.add(current);
+  const target=cells[current];
+  if(target.owner===team)continue;
+  target.owner=team;captured.push(current);
+  const neighbors=cells.filter(n=>Math.abs(n.x-target.x)+Math.abs(n.y-target.y)===1);
+  neighbors.forEach(n=>{
+   const ni=n.y*W+n.x;
+   if(n.owner!==team&&!seen.has(ni))queue.push(ni);
+  });
+ }
+ cooldowns[selectedWeapon]=now+item.cooldown*1000;
+ $("battleMessage").textContent=`${item.emoji} Удар! Захоплено ${captured.length} клітинок.`;
+ if(captured.length===0)$("battleMessage").textContent="Не вдалося захопити клітинки.";
+ renderMap();renderWeapons();save();
 }
-
-function renderWeapon(){
- const id=data.selectedWeapon;
- const item=ITEMS[id];
- document.getElementById("equippedInfo").innerHTML=item?
- `${item.icon} <b>${item.name}</b><br><span class="muted">Дальність: ${item.range[0]}–${item.range[1]} клітинок · Перезарядка: ${formatTime(item.cooldown)}</span>`:
- "Зброю не вибрано";
- const actions=document.getElementById("weaponActions");
- actions.innerHTML="";
- const btn=document.createElement("button");
- btn.textContent="🎯 Вдарити";
- btn.onclick=useWeapon;
- btn.disabled=!item||!battle||battle.finished;
- actions.appendChild(btn);
+function renderWeapons(){
+ const box=$("battleItems");box.innerHTML="";
+ Object.keys(inventory).forEach(key=>{
+  if(!inventory[key])return;
+  const d=definitions[key],el=document.createElement("div");
+  el.className="item"+(selectedWeapon===key?" selected":"");
+  el.innerHTML=`<div class="emoji">${d.emoji}</div><b>${d.name}</b><small>${d.min}–${d.max} клітинок</small><small>${inventory[key]} шт.</small>`;
+  el.onclick=()=>{selectedWeapon=key;renderWeapons();$("weaponInfo").textContent=d.name+" — удар на лінії фронту.";};
+  box.appendChild(el);
+ });
 }
-
-function useWeapon(){
- if(!battle||battle.finished)return;
- const id=data.selectedWeapon;
- const item=ITEMS[id];
- if(!item)return;
- if(!data.inventory[id]){
-  addLog("У тебе немає цього предмета.");
-  return;
- }
- const now=Date.now();
- const last=battle.lastAttack[id]||0;
- const remaining=item.cooldown*1000-(now-last);
- if(remaining>0){
-  addLog("Зачекай ще "+formatTime(Math.ceil(remaining/1000))+".");
-  return;
- }
- if(!battle.selectedCell){
-  addLog("Спочатку вибери клітинку ворога.");
-  return;
- }
- const cell=battle.map[battle.selectedCell];
- if(!cell||!cell.enemy){
-  addLog("Вибери клітинку, на якій знаходиться ворог.");
-  return;
- }
- const distance=Math.abs(cell.x-battle.player.x)+Math.abs(cell.y-battle.player.y);
- if(distance<item.range[0]||distance>item.range[1]){
-  addLog("Ціль не в радіусі дії цієї зброї.");
-  return;
- }
- battle.lastAttack[id]=now;
- cell.enemy=false;
- addLog(item.icon+" Ти влучив у ворога предметом «"+item.name+"»!");
- if(Math.random()<0.3){
-  data.coins+=5;
-  addLog("Ти отримав 5 W Coin за влучання!");
-  save();
- }
- battle.selectedCell=null;
- renderMap();
- if(Object.values(battle.map).every(c=>!c.enemy)){
-  addLog("Усі вороги переможені! Ти виграв бій!");
-  finishBattle(true);
- }
-}
-
-function finishBattle(won=false){
- if(!battle||battle.finished)return;
- battle.finished=true;
- data.totalBattles++;
- if(won){
-  data.wins++;
-  data.coins+=20;
-  addLog("Перемога! Нагорода: 20 W Coin.");
- }else{
-  data.losses++;
-  addLog("Бій завершено.");
- }
- save();
- document.getElementById("teamPanel").style.display="block";
- document.getElementById("battlePanel").style.display="none";
- battle=null;
-}
-
-function addLog(message){
- const el=document.getElementById("battleLog");
- el.innerHTML=message+"<br>"+el.innerHTML;
-}
-
-function formatTime(seconds){
- const m=Math.floor(seconds/60);
- const s=seconds%60;
- return m+":"+String(s).padStart(2,"0");
-}
-
 function renderInventory(){
- const el=document.getElementById("inventoryList");
- el.innerHTML="";
- Object.keys(data.inventory).forEach(id=>{
-  if(data.inventory[id]<=0)return;
-  const item=ITEMS[id];
-  if(!item)return;
-  const box=document.createElement("div");
-  box.className="item";
-  box.innerHTML=`<div class="item-row">
-   <div><span class="item-icon">${item.icon}</span> <span class="item-name">${item.name}</span>
-   <div class="muted">Кількість: ${data.inventory[id]} · Дальність: ${item.range[0]}–${item.range[1]}</div></div>
-   <button class="${data.selectedWeapon===id?"green":"gray"}">${data.selectedWeapon===id?"Вибрано":"Вибрати"}</button>
-  </div>`;
-  box.querySelector("button").onclick=()=>{
-   data.selectedWeapon=id;
-   save();
-   renderInventory();
-  };
-  el.appendChild(box);
- });
- if(!el.innerHTML)el.innerHTML='<p class="muted">Інвентар порожній.</p>';
-}
-
-function addItem(id,amount=1){
- data.inventory[id]=(data.inventory[id]||0)+amount;
- save();
-}
-
-function renderShop(){
- const el=document.getElementById("shopList");
- el.innerHTML="";
- SHOP_ITEMS.forEach(id=>{
-  const item=ITEMS[id];
-  const box=document.createElement("div");
-  box.className="item";
-  box.innerHTML=`<div class="item-row">
-   <div><b>${item.icon} ${item.name}</b>
-   <div class="muted">Дальність ${item.range[0]}–${item.range[1]} клітинок · Перезарядка ${formatTime(item.cooldown)}</div>
-   <b>🪙 ${item.price} W Coin</b></div>
-   <button>Купити</button>
-  </div>`;
-  box.querySelector("button").onclick=()=>buyItem(id);
-  el.appendChild(box);
+ const box=$("inventoryItems");if(!box)return;box.innerHTML="";
+ Object.keys(inventory).forEach(key=>{
+  const count=inventory[key];if(!count)return;
+  const d=definitions[key],el=document.createElement("div");
+  el.className="item";
+  el.innerHTML=`<div class="emoji">${d.emoji}</div><b>${d.name}</b><small>Кількість: ${count}</small>`;
+  box.appendChild(el);
  });
 }
-
-function buyItem(id){
- const item=ITEMS[id];
- if(data.coins<item.price){
-  alert("Недостатньо W Coin!");
+function updateStats(){
+ $("coins").textContent=coins;
+ $("profileCoins").textContent=coins;
+ $("playerId").textContent=playerId;
+ const blue=cells.filter(c=>c.owner==="blue").length;
+ const red=cells.length-blue;
+ $("blueCount").textContent=blue;$("redCount").textContent=red;
+ $("profileCells").textContent=team?cells.filter(c=>c.owner===team).length:0;
+}
+function formatTime(s){
+ const m=Math.floor(s/60),sec=s%60;
+ return m+":"+String(sec).padStart(2,"0");
+}
+function buy(key,price){
+ if(coins<price){alert("Недостатньо W Coin!");return}
+ coins-=price;inventory[key]=(inventory[key]||0)+1;
+ updateStats();renderInventory();renderWeapons();save();
+ alert("Предмет придбано!");
+}
+function spinWheel(){
+ if(Date.now()-lastSpin<24*60*60*1000){
+  $("wheelMessage").textContent="Безкоштовна спроба вже використана. Повертайся пізніше!";
   return;
  }
- data.coins-=item.price;
- addItem(id);
- renderShop();
- alert("Ти купив: "+item.name);
+ const button=$("spinButton");button.disabled=true;
+ const wheel=$("wheel");
+ const prizes=[
+  {name:"20 W Coin",type:"coins",amount:20},
+  {name:"50 W Coin",type:"coins",amount:50},
+  {name:"Палка",type:"item",key:"stick"},
+  {name:"Камінь",type:"item",key:"stone"},
+  {name:"30 W Coin",type:"coins",amount:30},
+  {name:"Зимовий сюрприз",type:"item",key:"snowgloves"},
+  {name:"10 W Coin",type:"coins",amount:10},
+  {name:"Палка",type:"item",key:"stick"}
+ ];
+ const index=Math.floor(Math.random()*prizes.length);
+ const slice=360/prizes.length;
+ const angle=360*6+(360-index*slice-slice/2);
+ wheel.style.transform=`rotate(${angle}deg)`;
+ $("wheelMessage").textContent="Колесо крутиться...";
+ setTimeout(()=>{
+  const prize=prizes[index];
+  if(prize.type==="coins")coins+=prize.amount;
+  else inventory[prize.key]=(inventory[prize.key]||0)+1;
+  lastSpin=Date.now();
+  $("wheelMessage").textContent="🎉 Твій виграш: "+prize.name+"!";
+  button.disabled=false;updateStats();renderInventory();renderWeapons();save();
+ },5200);
 }
-
-function updateRoulette(){
- const remaining=86400-(Date.now()-data.lastRoulette)/1000;
- const btn=document.getElementById("rouletteButton");
- if(remaining>0){
-  btn.disabled=true;
-  document.getElementById("rouletteTimer").textContent=
-  "Наступна безкоштовна рулетка через "+formatTime(Math.ceil(remaining));
- }else{
-  btn.disabled=false;
-  document.getElementById("rouletteTimer").textContent="Рулетка доступна!";
- }
-}
-
-function spinRoulette(){
- if((Date.now()-data.lastRoulette)<86400000){
-  updateRoulette();
-  return;
- }
- const available=["stick","stone","stick","stone","pistol"];
- const id=available[Math.floor(Math.random()*available.length)];
- data.lastRoulette=Date.now();
- addItem(id);
- document.getElementById("rouletteResult").innerHTML=
- "🎉 Тобі випало: <b>"+ITEMS[id].icon+" "+ITEMS[id].name+"</b>!";
- updateRoulette();
- save();
-}
-
-function renderCaseChances(){
- const el=document.getElementById("caseChances");
- el.innerHTML="";
- CASE_ITEMS.forEach(entry=>{
-  const item=ITEMS[entry.id];
-  const row=document.createElement("div");
-  row.className="statline";
-  row.innerHTML=`<span>${item.icon} ${item.name}</span><b>${entry.chance}%</b>`;
-  el.appendChild(row);
- });
-}
-
+const casePrizes=[
+ {key:"deagle",chance:1},{key:"auto",chance:1},
+ {key:"grenade",chance:5},{key:"mine",chance:3},
+ {key:"sword",chance:30},{key:"gloves",chance:10},
+ {key:"snowgloves",chance:10},{key:"staff",chance:20},
+ {key:"deer",chance:20}
+];
 function openCase(){
- if(data.coins<50){
-  alert("Потрібно 50 W Coin!");
-  return;
- }
- data.coins-=50;
- const roll=Math.random()*100;
- let total=0;
- let selected=CASE_ITEMS[0];
- for(const entry of CASE_ITEMS){
-  total+=entry.chance;
-  if(roll<total){
-   selected=entry;
-   break;
-  }
- }
- addItem(selected.id);
- document.getElementById("caseResult").innerHTML=
- "🎉 ВИПАЛО: <h2>"+ITEMS[selected.id].icon+" "+ITEMS[selected.id].name+"</h2><span class='muted'>Шанс випадіння: "+selected.chance+"%</span>";
- save();
-}
-
-function renderProfile(){
- document.getElementById("profileId").textContent=data.id;
- document.getElementById("profileName").textContent=data.name;
- document.getElementById("wins").textContent=data.wins;
- document.getElementById("losses").textContent=data.losses;
- document.getElementById("totalBattles").textContent=data.totalBattles;
- document.getElementById("itemCount").textContent=
- Object.values(data.inventory).reduce((a,b)=>a+b,0);
- document.getElementById("refLink").value=
- "https://t.me/TumanCommand_bot?start=ref_"+data.id;
-}
-
-function copyReferral(){
- const input=document.getElementById("refLink");
- input.select();
- input.setSelectionRange(0,99999);
- if(navigator.clipboard){
-  navigator.clipboard.writeText(input.value);
- }else{
-  document.execCommand("copy");
- }
- alert("Посилання скопійовано!");
-}
-
-function activatePromo(){
- const code=document.getElementById("promoInput").value.trim().toUpperCase();
- const result=document.getElementById("promoResult");
- const promos={
-  "PESTUU":100,
-  "NEWYEAR":50,
-  "START":25
- };
- if(data.usedPromos.includes(code)){
-  result.textContent="Цей промокод уже використано.";
-  return;
- }
- if(!promos[code]){
-  result.textContent="Неправильний промокод.";
-  return;
- }
- data.coins+=promos[code];
- data.usedPromos.push(code);
- save();
- result.textContent="Успішно! Ти отримав "+promos[code]+" W Coin.";
-}
-
-updateHeader();
-renderInventory();
-renderShop();
-renderCaseChances();
-renderProfile();
-updateRoulette();
-setInterval(updateRoulette,1000);
-</script>
-</body>
-</html>
+ if(caseBusy)return;
+ if(coins<50){$("caseReward").className="reward show";$("caseReward").textContent="Недостатньо W Coin!";return}
+ coins-=50;caseBusy=true;
+ const box=$("caseBox"),button=$("openCaseButton"),reward=$("caseReward");
+ reward.className="reward";reward.innerHTML="";
+ button.disabled=true;box.className="case-box opening";box.textContent="🎁";
+ setTimeout(()=>{
+  box.className="case-box opened";box.textContent="✨";
+  const roll=Math.random()*100;let sum=0,won=casePrizes[casePrizes.length-1];
+  for(const p of casePrizes){sum+=p.chance;if(roll<sum){won=p;break}}
+  inventory[won.key]=(inventory[won.key]||0)+1;
+  const d=definitions[won.key];
+  box.textContent=d.emoji;
+  reward.innerHTML=`<div style="font-size:40px">${d.emoji}</div><strong>${d.name}</strong><p>Предмет додано до ін
