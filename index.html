@@ -1,168 +1,277 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10111b">
-  <title>Pestuu Game</title>
-
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      min-height: 100vh;
-      background: #10111b;
-      color: white;
-      font-family: Arial, sans-serif;
-      padding: 25px 18px;
-      text-align: center;
-    }
-
-    .container {
-      max-width: 450px;
-      margin: 0 auto;
-    }
-
-    .logo {
-      font-size: 38px;
-      font-weight: 900;
-      color: #a78bfa;
-      margin: 35px 0 10px;
-    }
-
-    .subtitle {
-      color: #aaaabd;
-      margin-bottom: 35px;
-    }
-
-    .coins {
-      background: #202132;
-      border: 1px solid #34354b;
-      border-radius: 15px;
-      padding: 16px;
-      margin-bottom: 25px;
-      font-size: 18px;
-    }
-
-    .game-button {
-      display: block;
-      width: 100%;
-      padding: 22px;
-      margin: 15px 0;
-      border: none;
-      border-radius: 16px;
-      background: #292a40;
-      color: white;
-      font-size: 21px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .game-button:active {
-      transform: scale(0.97);
-    }
-
-    .game-button:hover {
-      background: #383957;
-    }
-
-    .chess {
-      border: 2px solid #a78bfa;
-    }
-
-    .checkers {
-      border: 2px solid #38bdf8;
-    }
-
-    .status {
-      color: #aaaabd;
-      margin-top: 25px;
-      font-size: 14px;
-    }
-
-    .footer {
-      color: #66677d;
-      margin-top: 60px;
-      font-size: 12px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PESTUU GAME</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10151c;color:#e8edf4;font-family:Arial,sans-serif}
+header{padding:16px;background:#19232e;border-bottom:1px solid #344454;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:23px;font-weight:900;color:#65b5ff}
+.day{font-size:13px;color:#aab8c8}
+.stats{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#151e28}
+.stat{background:#202d3a;padding:10px 13px;border-radius:9px;font-size:13px}
+main{max-width:1000px;margin:auto;padding:12px}
+h3{margin:10px 0;color:#a9c9e8}
+.map{position:relative;background:#172b30;border:1px solid #40535a;border-radius:14px;overflow:hidden;padding:12px;min-height:410px}
+.map svg{width:100%;height:390px;display:block}
+.region{stroke:#17212b;stroke-width:4;cursor:pointer;transition:.15s}
+.region:hover{stroke:#fff;stroke-width:6}
+.region.blue{fill:#2469a5}
+.region.red{fill:#a74343}
+.region.neutral{fill:#58636c}
+.region.selected{stroke:#ffe17b;stroke-width:7}
+.region-name{font-size:13px;fill:white;font-weight:bold;text-anchor:middle;pointer-events:none}
+.region-unit{font-size:12px;fill:#fff;text-anchor:middle;pointer-events:none}
+.panel{background:#1a2632;border:1px solid #344454;border-radius:12px;padding:15px;margin-top:12px}
+button{background:#2879bd;color:white;border:0;padding:12px 15px;border-radius:9px;font-weight:bold;cursor:pointer;margin:4px}
+button:disabled{opacity:.35;cursor:not-allowed}
+button.secondary{background:#354554}
+button.danger{background:#a33d3d}
+.actions{display:flex;flex-wrap:wrap;gap:5px}
+.info{font-size:14px;color:#b9c7d5;line-height:1.6}
+#log{height:115px;overflow:auto;font-size:12px;color:#aebdca;line-height:1.6}
+footer{text-align:center;color:#718092;padding:25px;font-size:12px}
+@media(max-width:600px){header{align-items:flex-start}.logo{font-size:19px}.map{min-height:330px}.map svg{height:320px}.stat{font-size:12px;padding:8px}}
+</style>
 </head>
-
 <body>
-  <div class="container">
+<header>
+  <div class="logo">PESTUU GAME</div>
+  <div class="day" id="day">День 1</div>
+</header>
 
-    <div class="logo">PESTUU GAME 🎮</div>
-    <div class="subtitle">Грай. Перемагай. Заробляй.</div>
+<div class="stats">
+  <div class="stat">💰 Ресурси: <b id="money">500</b></div>
+  <div class="stat">🪖 Армія: <b id="army">12</b></div>
+  <div class="stat">🏆 Території: <b id="territories">4</b></div>
+</div>
 
-    <div class="coins">
-      🪙 Монети: <span id="coins">0</span>
-    </div>
+<main>
+  <h3>🗺️ КАРТА ФРОНТУ</h3>
+  <div class="map">
+    <svg viewBox="0 0 600 390" id="map">
+      <path class="region blue" id="r1" d="M30 40 L180 25 L210 120 L130 170 L35 130 Z"/>
+      <path class="region blue" id="r2" d="M180 25 L330 35 L310 130 L210 120 Z"/>
+      <path class="region red" id="r3" d="M330 35 L500 30 L565 125 L430 150 L310 130 Z"/>
+      <path class="region blue" id="r4" d="M35 130 L130 170 L170 270 L45 300 L20 220 Z"/>
+      <path class="region neutral" id="r5" d="M130 170 L210 120 L310 130 L300 245 L170 270 Z"/>
+      <path class="region red" id="r6" d="M310 130 L430 150 L460 270 L300 245 Z"/>
+      <path class="region red" id="r7" d="M430 150 L565 125 L580 280 L460 270 Z"/>
+      <path class="region blue" id="r8" d="M45 300 L170 270 L300 245 L330 350 L170 375 L55 360 Z"/>
+      <path class="region neutral" id="r9" d="M300 245 L460 270 L580 280 L540 365 L330 350 Z"/>
 
-    <button class="game-button chess" onclick="selectGame('chess')">
-      ♟️ Шахи
-    </button>
-
-    <button class="game-button checkers" onclick="selectGame('checkers')">
-      🔴 Шашки
-    </button>
-
-    <div class="status" id="status">
-      Pestuu Game запущено! 🚀
-    </div>
-
-    <div class="footer">
-      © 2026 Pestuu Game
-    </div>
-
+      <g class="region-name">
+        <text x="115" y="95">Північ</text>
+        <text x="250" y="85">Центр-1</text>
+        <text x="435" y="90">Схід-1</text>
+        <text x="85" y="225">Захід</text>
+        <text x="220" y="205">Центр</text>
+        <text x="375" y="205">Схід-2</text>
+        <text x="510" y="215">Схід</text>
+        <text x="185" y="330">Південь</text>
+        <text x="435" y="320">Південний схід</text>
+      </g>
+      <g class="region-unit">
+        <text id="u1" x="115" y="112">🪖 4</text>
+        <text id="u2" x="250" y="102">🪖 3</text>
+        <text id="u3" x="435" y="107">🪖 4</text>
+        <text id="u4" x="85" y="242">🪖 3</text>
+        <text id="u5" x="220" y="222">—</text>
+        <text id="u6" x="375" y="222">🪖 4</text>
+        <text id="u7" x="510" y="232">🪖 3</text>
+        <text id="u8" x="185" y="347">—</text>
+        <text id="u9" x="435" y="337">—</text>
+      </g>
+    </svg>
   </div>
 
-  <script>
-    const SUPABASE_URL = "https://hwmeyckfzsuclenduzeh.supabase.co";
+  <div class="panel">
+    <h3>📍 ВИБРАНА ТЕРИТОРІЯ</h3>
+    <div class="info" id="regionInfo">Натисни на територію на карті.</div>
+    <div class="actions">
+      <button onclick="recruit()">➕ Найняти армію</button>
+      <button onclick="attack()" class="danger">⚔️ Атакувати</button>
+      <button onclick="fortify()" class="secondary">🛡️ Укріпити</button>
+    </div>
+  </div>
 
-    // Встав сюди свій Supabase Publishable Key.
-    // Secret Key сюди вставляти НЕ МОЖНА!
-    const SUPABASE_KEY = "ВСТАВ_СВІЙ_PUBLISHABLE_KEY";
+  <div class="panel">
+    <h3>🎮 КЕРУВАННЯ</h3>
+    <div class="info">
+      Твоя сторона: <b style="color:#65b5ff">СИНІ</b><br>
+      Супротивник: <b style="color:#ff7777">ЧЕРВОНІ</b><br>
+      Захоплюй сусідні території, наймай війська та розширюй свій фронт.
+    </div>
+    <button onclick="endTurn()" style="width:100%;margin-top:12px">⏭️ ЗАВЕРШИТИ ХІД</button>
+  </div>
 
-    let supabaseClient = null;
+  <div class="panel">
+    <h3>📜 ЖУРНАЛ ПОДІЙ</h3>
+    <div id="log">Гру розпочато. Твоя армія готова до бою.</div>
+  </div>
+</main>
 
-    try {
-      if (
-        SUPABASE_KEY !== "ВСТАВ_СВІЙ_PUBLISHABLE_KEY" &&
-        window.supabase
-      ) {
-        supabaseClient = window.supabase.createClient(
-          SUPABASE_URL,
-          SUPABASE_KEY
-        );
-      }
-    } catch (error) {
-      console.error("Supabase error:", error);
-    }
+<footer>PESTUU GAME · DEMO VERSION</footer>
 
-    const tg = window.Telegram.WebApp;
+<script>
+const regions={
+ r1:{name:"Північ",owner:"blue",units:4,fort:0,neighbors:["r2","r4"]},
+ r2:{name:"Центр-1",owner:"blue",units:3,fort:0,neighbors:["r1","r3","r5"]},
+ r3:{name:"Схід-1",owner:"red",units:4,fort:0,neighbors:["r2","r6"]},
+ r4:{name:"Захід",owner:"blue",units:3,fort:0,neighbors:["r1","r5","r8"]},
+ r5:{name:"Центр",owner:"neutral",units:0,fort:0,neighbors:["r2","r4","r6","r8"]},
+ r6:{name:"Схід-2",owner:"red",units:4,fort:0,neighbors:["r3","r5","r7","r9"]},
+ r7:{name:"Схід",owner:"red",units:3,fort:0,neighbors:["r6","r9"]},
+ r8:{name:"Південь",owner:"blue",units:0,fort:0,neighbors:["r4","r5","r9"]},
+ r9:{name:"Південний схід",owner:"neutral",units:0,fort:0,neighbors:["r6","r7","r8"]}
+};
 
-    tg.ready();
-    tg.expand();
+let selected=null;
+let money=500;
+let day=1;
+let ended=false;
 
-    function selectGame(game) {
-      const status = document.getElementById("status");
+function log(message){
+ const el=document.getElementById("log");
+ el.innerHTML=message+"<br>"+el.innerHTML;
+}
 
-      if (game === "chess") {
-        status.textContent = "♟️ Шахи скоро будуть доступні!";
-      }
+function selectRegion(id){
+ selected=id;
+ document.querySelectorAll(".region").forEach(el=>el.classList.remove("selected"));
+ document.getElementById(id).classList.add("selected");
+ const r=regions[id];
+ document.getElementById("regionInfo").innerHTML=
+ `<b>${r.name}</b><br>
+ Сторона: ${ownerName(r.owner)}<br>
+ Військ: ${r.units}<br>
+ Укріплення: ${r.fort}/3<br>
+ Сусідні території: ${r.neighbors.map(n=>regions[n].name).join(", ")}`;
+}
 
-      if (game === "checkers") {
-        status.textContent = "🔴 Шашки скоро будуть доступні!";
-      }
-    }
-  </script>
+function ownerName(owner){
+ return owner==="blue"?"Сині":
+ owner==="red"?"Червоні":"Нейтральна";
+}
+
+function update(){
+ let army=0,territories=0;
+ for(const id in regions){
+  const r=regions[id];
+  const el=document.getElementById(id);
+  el.setAttribute("class","region "+r.owner+(selected===id?" selected":""));
+  const unit=document.getElementById("u"+id.slice(1));
+  unit.textContent=r.units>0?"🪖 "+r.units:"—";
+  if(r.owner==="blue"){army+=r.units;territories++}
+ }
+ document.getElementById("money").textContent=money;
+ document.getElementById("army").textContent=army;
+ document.getElementById("territories").textContent=territories;
+ document.getElementById("day").textContent="День "+day;
+ if(selected)selectRegion(selected);
+}
+
+Object.keys(regions).forEach(id=>{
+ document.getElementById(id).addEventListener("click",()=>selectRegion(id));
+});
+
+function recruit(){
+ if(ended||!selected)return;
+ const r=regions[selected];
+ if(r.owner!=="blue"){log("Наймати війська можна тільки на своїй території.");return}
+ if(money<100){log("Недостатньо ресурсів.");return}
+ money-=100;
+ r.units+=2;
+ log("На територію "+r.name+" прибуло 2 загони.");
+ update();
+}
+
+function fortify(){
+ if(ended||!selected)return;
+ const r=regions[selected];
+ if(r.owner!=="blue"){log("Укріплювати можна тільки свої території.");return}
+ if(money<150){log("Недостатньо ресурсів.");return}
+ if(r.fort>=3){log("Тут уже максимальний рівень укріплень.");return}
+ money-=150;
+ r.fort++;
+ log("Територію "+r.name+" укріплено. Рівень: "+r.fort);
+ update();
+}
+
+function attack(){
+ if(ended||!selected)return;
+ const attacker=regions[selected];
+ if(attacker.owner!=="blue"){log("Вибери свою територію для атаки.");return}
+ if(attacker.units<2){log("Потрібно щонайменше 2 загони.");return}
+ const targets=attacker.neighbors.filter(id=>regions[id].owner!=="blue");
+ if(targets.length===0){log("Поруч немає територій для атаки.");return}
+ const targetId=targets[0];
+ const target=regions[targetId];
+ const power=attacker.units+Math.floor(Math.random()*3);
+ const defense=target.units+target.fort*2+Math.floor(Math.random()*3);
+ attacker.units=Math.max(1,attacker.units-2);
+ if(power>defense){
+  target.owner="blue";
+  target.units=Math.max(1,power-defense);
+  target.fort=0;
+  log("Перемога! Ти захопив територію "+target.name+".");
+ }else{
+  target.units=Math.max(0,target.units-1);
+  log("Атака на "+target.name+" не вдалася.");
+ }
+ update();
+ checkVictory();
+}
+
+function enemyTurn(){
+ for(const id of Object.keys(regions)){
+  const r=regions[id];
+  if(r.owner!=="red")continue;
+  const targets=r.neighbors.filter(n=>regions[n].owner!=="red");
+  if(targets.length&&r.units>=3&&Math.random()<0.55){
+   const tid=targets[Math.floor(Math.random()*targets.length)];
+   const t=regions[tid];
+   const power=r.units+Math.floor(Math.random()*3);
+   const defense=t.units+t.fort*2+Math.floor(Math.random()*3);
+   r.units=Math.max(1,r.units-2);
+   if(power>defense){
+    t.owner="red";
+    t.units=Math.max(1,power-defense);
+    t.fort=0;
+    log("Супротивник захопив територію "+t.name+"!");
+   }else{
+    t.units=Math.max(0,t.units-1);
+    log("Супротивник атакував "+t.name+", але не зміг її захопити.");
+   }
+  }
+ }
+}
+
+function endTurn(){
+ if(ended)return;
+ day++;
+ money+=100;
+ Object.values(regions).forEach(r=>{
+  if(r.owner==="blue"&&r.units>0)r.units+=1;
+ });
+ enemyTurn();
+ log("Настав день "+day+". Ти отримав 100 ресурсів.");
+ update();
+ checkVictory();
+}
+
+function checkVictory(){
+ const blue=Object.values(regions).filter(r=>r.owner==="blue").length;
+ const red=Object.values(regions).filter(r=>r.owner==="red").length;
+ if(blue===0||red===0){
+  ended=true;
+  log(blue===0?"Поразка! Твої території захоплено.":"ПЕРЕМОГА! Ти захопив усі території ворога!");
+ }
+}
+
+update();
+</script>
 </body>
 </html>
